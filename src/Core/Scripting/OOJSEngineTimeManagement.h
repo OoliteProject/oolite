@@ -93,7 +93,7 @@ BOOL OOJSIsProfiling(void);
 
 void OOJSExcludeTimeFromLimiter(OOTimeDelta time);
 
-@interface OOTimeProfile : OOObject {
+@interface OOTimeProfile : NSObject {
 @private
     double _totalTime;
     double _nativeTime;

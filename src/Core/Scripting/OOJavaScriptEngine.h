@@ -61,7 +61,6 @@ MA 02110-1301, USA.
 
 #import "OOFoundation.h"
 #import "OOTypes.h"
-#import "oofnd/objc/OOObject.h"
 #include <quickjs.h>
 
 #if !OOJS_POC_HARNESS
@@ -69,6 +68,8 @@ MA 02110-1301, USA.
 #import "PlayerEntityLegacyScriptEngine.h"
 #import "Universe.h"
 #endif
+
+#define OOJS_QUICKJS 1
 
 /*	quickjs-ng 0.18.0 passes the context rather than the runtime to the
         interrupt handler.
@@ -265,14 +266,6 @@ JSValueConst OOJSLegacyConstRewriter(void);
 // Report and clear a pending exception, as SpiderMonkey's error reporter did.
 void OOJSReportPendingException(JSContext* context);
 
-/*	The same notifications on oo::NotificationCenter (oofnd/Notification.hpp, bead oo-3rb.9),
-        posted with the engine as the object. Until the last NSNotificationCenter observer is
-        migrated, -reset posts each notification to both centers (oo::NotificationCenter first); the
-        NSString names above go with that last observer.
-*/
-extern const char* const kOOJavaScriptEngineWillResetNotificationName;
-extern const char* const kOOJavaScriptEngineDidResetNotificationName;
-
 /*	Error and warning reporters.
 
         The error reporters throw an Error. The caller must return JS_EXCEPTION
@@ -355,17 +348,6 @@ OOINLINE JSValue OOJSValueFromBOOL(int b)
 
 @end
 
-// NSObject (OOJavaScript) above, for classes rooted on OOObject (ADR-0029).
-@interface OOObject (OOJavaScript)
-
-- (JSValue)oo_jsValueInContext:(JSContext*)context;
-- (NSString*)oo_jsDescription;
-- (NSString*)oo_jsDescriptionWithClassName:(NSString*)className;
-- (NSString*)oo_jsClassName;
-- (void)oo_clearJSSelf:(JSValueConst)selfVal;
-
-@end
-
 // Return an owned JavaScript value for an object, or null if passed nil.
 OOINLINE JSValue OOJSValueFromNativeObject(JSContext* context, id object)
 {
@@ -377,27 +359,13 @@ OOINLINE JSValue OOJSValueFromNativeObject(JSContext* context, id object)
 // Like OOJSValueFromNativeObject(), but primitives are boxed. Returns an owned object or JS_EXCEPTION.
 JSValue OOJSObjectFromNativeObject(JSContext* context, id object);
 
-/*	OONull: the placeholder for null inside native collections, which cannot
-        hold nil (was Foundation's null singleton, ADR-0029 Decision 5). A JS array
-        element that is null or undefined becomes [OONull null] in the NSArray, and
-        [OONull null] becomes JS null, so JS null round-trips as before. Game code
-        uses it where a collection slot is empty (MFD settings, target memory,
-        script event arguments). It describes itself as "<null>", as its
-        predecessor did, and -copy returns itself.
-*/
-@interface OONull : OOObject <OOCopying>
-
-+ (OONull*)null;
-
-@end
-
 /*	OOJSValue: an object whose purpose in life is to hold a JavaScript value.
         This is somewhat useful for putting JavaScript objects in ObjC collections,
         for instance to pass as properties to script loaders. The value is held
         (with its own reference) until the OOJSValue is deallocated or the engine
         is reset.
 */
-@interface OOJSValue : OOObject {
+@interface OOJSValue : NSObject {
     JSValue _val;
 }
 
@@ -654,14 +622,14 @@ void OOJSDumpStack(JSContext* context);
 
         Constructor callback for pseudo-classes which can't be constructed.
 */
-JSValue OOJSUnconstructableConstruct(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv);
+JSValue OOJSUnconstructableConstruct(JSContext* context, JSValueConst this, int argc, JSValueConst* argv);
 
 /*	OOJSObjectWrapperFinalize
 
         Finalizer for JS classes whose private storage is a retained object
         reference (generally an OOWeakReference, but doesn't have to be).
 */
-void OOJSObjectWrapperFinalize(JSRuntime* runtime, JSValueConst thisObj);
+void OOJSObjectWrapperFinalize(JSRuntime* runtime, JSValueConst this);
 
 /*	OOJSObjectWrapperToString
 
@@ -670,7 +638,7 @@ void OOJSObjectWrapperFinalize(JSRuntime* runtime, JSValueConst thisObj);
 
         Calls -oo_jsDescription and, if that fails, -description.
 */
-JSValue OOJSObjectWrapperToString(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv);
+JSValue OOJSObjectWrapperToString(JSContext* context, JSValueConst this, int argc, JSValueConst* argv);
 
 /*	Native function and property callback conveniences.
 
@@ -684,8 +652,8 @@ JSValue OOJSObjectWrapperToString(JSContext* context, JSValueConst thisObj, int 
         value and returns JS_UNDEFINED on success.
 */
 #define OOJS_NATIVE_ARGS JSContext *context, JSValueConst oojsThis, int argc, JSValueConst *oojsArgv
-#define OOJS_GETTER_ARGS JSContext *context, JSValueConst thisObj, int magic
-#define OOJS_SETTER_ARGS JSContext *context, JSValueConst thisObj, JSValueConst value, int magic
+#define OOJS_GETTER_ARGS JSContext *context, JSValueConst this, int magic
+#define OOJS_SETTER_ARGS JSContext *context, JSValueConst this, JSValueConst value, int magic
 #define OOJS_THIS oojsThis
 #define OOJS_ARGV oojsArgv
 
