@@ -69,8 +69,6 @@ MA 02110-1301, USA.
 #import "Universe.h"
 #endif
 
-#define OOJS_QUICKJS 1
-
 /*	quickjs-ng 0.18.0 passes the context rather than the runtime to the
         interrupt handler.
 */
