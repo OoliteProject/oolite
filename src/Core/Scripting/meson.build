@@ -51,4 +51,5 @@ oolite_sources += files(
     'OOScriptTimer.mm',
 )
 
-oolite_includes += include_directories('.')
+subdir('QuickJS')
+oolite_includes += include_directories('QuickJS', '.')

@@ -10,4 +10,6 @@ oolite_sources += files(
     'OOTCPStreamDecoderAbstractionLayer.mm',
 )
 
+oolite_sources += files('QuickJS/OOJSConsole.m')
+
 oolite_includes += include_directories('.')
