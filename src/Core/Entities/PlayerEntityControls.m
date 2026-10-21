@@ -121,7 +121,7 @@ static BOOL leftRightKeyPressed;
 static BOOL musicModeKeyPressed;
 static BOOL volumeControlPressed;
 static BOOL fovControlPressed;
-#if OOLITE_WINDOWS
+#if OOLITE_HDR
 static BOOL hdrMaxBrightnessControlPressed;
 static BOOL hdrPaperWhiteControlPressed;
 #endif
@@ -2926,7 +2926,7 @@ static NSTimeInterval time_last_frame;
         [self setGuiToKeyMapperScreen:0 resetCurrentRow:YES];
     }
 
-#if OOLITE_WINDOWS
+#if OOLITE_HDR
     if ([gameView hdrOutput]) {
         if ((guiSelectedRow == GUI_ROW(GAME, HDRMAXBRIGHTNESS)) && (([self checkKeyPress:n_key_gui_arrow_right] || joyButtonState[BUTTON_GUIRIGHT]) || ([self checkKeyPress:n_key_gui_arrow_left] || joyButtonState[BUTTON_GUILEFT]))) {
             if (!hdrMaxBrightnessControlPressed) {
@@ -3224,7 +3224,7 @@ static NSTimeInterval time_last_frame;
                 [gui setText:DESC(@"gameoptions-wireframe-graphics-no") forRow:GUI_ROW(GAME, WIREFRAMEGRAPHICS) align:GUI_ALIGN_CENTER];
         }
     }
-#if OOLITE_WINDOWS
+#if OOLITE_HDR
     else {
         if ((guiSelectedRow == GUI_ROW(GAME, HDRPAPERWHITE))
             && (([self checkKeyPress:n_key_gui_arrow_right] || joyButtonState[BUTTON_GUIRIGHT]) || ([self checkKeyPress:n_key_gui_arrow_left] || joyButtonState[BUTTON_GUILEFT]))) {
