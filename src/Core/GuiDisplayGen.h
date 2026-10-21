@@ -28,7 +28,6 @@ MA 02110-1301, USA.
 #import "OOFoundation.h"
 #import "OOMaths.h"
 #import "OOTypes.h"
-#import "oofnd/objc/OOObject.h"
 #include <quickjs.h>
 
 #define GUI_DEFAULT_COLUMNS 6

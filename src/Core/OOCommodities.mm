@@ -233,7 +233,7 @@ MA 02110-1301, USA.
     }
 
     if (!JS_IsObject(rval)) { // Unlike JSVAL_IS_OBJECT(), false for null, which gets the same message below.
-        OOLog(@"script.commodityScript.error", @"Could not update %@ commodity definition for %@ - return value invalid", errorType, oo::PListView(good).get<NSString*>(kOOCommodityKey));
+        OOLog(@"script.commodityScript.error", @"Could not update %@ commodity definition for %@ - return value invalid", errorType, [good oo_stringForKey:kOOCommodityKey]);
         OOJSFreeValue(context, rval);
         OOJSRelinquishContext(context);
         return good;

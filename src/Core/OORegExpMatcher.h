@@ -32,7 +32,6 @@ SOFTWARE.
 */
 
 #import "OOFoundation.h"
-#import "oofnd/objc/OOObject.h"
 
 @class OOJSFunction, OOJSValue;
 
