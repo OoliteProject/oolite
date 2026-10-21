@@ -77,3 +77,7 @@ endif
 
 gnustep_folder = ''  # Not needed for Windows
 subdir('src')
+
+if get_option('quickjs_poc')
+    subdir('src/Core/Scripting/poc')
+endif
