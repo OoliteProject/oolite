@@ -12,6 +12,9 @@ project(
         'optimization=0',
         'debug=true',
         'b_ndebug=true',
+        # Always use the bundled, patched QuickJS-ng (see subprojects/quickjs-ng.wrap):
+        # an unpatched system build breaks OXPs that rely on SpiderMonkey behaviour.
+        'force_fallback_for=quickjs-ng',
     ],
 )
 
@@ -70,9 +73,6 @@ if get_option('oo_fov_inflight_control_enabled')
 endif
 if get_option('no_shaders')
     add_project_arguments('-DNO_SHADERS=1', language: c_family)
-endif
-if get_option('oo_javascript_trace')
-    add_project_arguments('-DMOZ_TRACE_JSCALLS=1', language: c_family)
 endif
 
 gnustep_folder = ''  # Not needed for Windows
