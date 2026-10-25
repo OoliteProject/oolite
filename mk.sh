@@ -183,7 +183,8 @@ execute_target() {  # Target Execution Logic
             validate_build_type "$build_type"
             if [[ "$build_type" == "deployment" ]]; then
                 # Arguments passed individually (acts like an array)
-                meson_setup "deployment" "-Doptimization=3" "-Db_lto=true" "-Dstrip_bin=true" "-Ddev_release=false"
+                # quickjs_poc: the JavaScript engine's unit tests, run by ./mk.sh test (not packaged)
+                meson_setup "deployment" "-Doptimization=3" "-Db_lto=true" "-Dstrip_bin=true" "-Ddev_release=false" "-Dquickjs_poc=true"
             elif [[ "$build_type" == "dev" ]]; then
                 # quickjs_poc: the JavaScript engine's unit tests, run by ./mk.sh test
                 meson_setup "dev" "-Dquickjs_poc=true"
