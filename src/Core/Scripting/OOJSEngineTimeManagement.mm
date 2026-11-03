@@ -49,7 +49,7 @@ SOFTWARE.
         QuickJS-ng; with a system QuickJS-ng, only natives are profiled.
 */
 
-void OOJSTimeManagementInit(OOJavaScriptEngine* engine, JSRuntime* runtime)
+void OOJSTimeManagementInit(OOJavaScriptEngine* /*engine*/, JSRuntime* /*runtime*/)
 {
     // The interrupt handler is installed by -[OOJavaScriptEngine init].
 }
@@ -304,6 +304,7 @@ void OOJSProfileEnter(OOJSProfileStackFrame* frame, const char* function)
         .key = function,
         .function = function,
         .startTime = OOGetHighResTime(),
+        .subTime = 0,
         .total = &sProfilerTotalNativeTime
     };
     sProfileStack = frame;
