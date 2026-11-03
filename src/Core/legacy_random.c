@@ -218,7 +218,6 @@ int gen_rnd_number(void)
 }
 
 #ifndef NDEBUG
-// Only read by assert(), so builds without assertions leave it out.
 static bool sReallyRandomInited = false;
 #endif
 static RANROTSeed sReallyRandomSeed;
