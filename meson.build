@@ -71,6 +71,28 @@ endif
 if get_option('oo_fov_inflight_control_enabled')
     add_project_arguments('-DOO_FOV_INFLIGHT_CONTROL_ENABLED=1', language: c_family)
 endif
+
+# FLOATING-POINT CONTRACTION IS OFF FOR EVERY BUILD (decision 11).
+#
+# clang's default is -ffp-contract=on, which lets it fuse `a*b + c` into a single FMA
+# instruction. FMA rounds ONCE instead of twice, so the fused and unfused forms give
+# genuinely different doubles - measured on this toolchain (clang 22.1.8, ucrt64) with
+# a=0.1, b=0.3, c=-0.03 read from argv so nothing is constant-folded:
+#   -ffp-contract=off   0 vfmadd in the asm, result 0
+#   -ffp-contract=fast  2 vfmadd in the asm, result 1.665334536937734749e-18
+# Whether the fusion happens is a function of the target's instruction set and of what the
+# optimiser felt like doing, i.e. of the machine and the compiler version - exactly the
+# variation a cross-platform golden must not inherit.
+#
+# This pin is the FIRST line of defence; float quantisation in the dump (dump_state.js
+# QUANT_DECIMALS) is the second. They are coupled on purpose: the pin removes the large,
+# structural discrepancies that no sane quantisation could absorb, so the quantisation only
+# has to absorb ordinary last-bit noise. See tests/golden/GOLDEN_STORAGE.md.
+#
+# It is applied UNCONDITIONALLY, not only for golden builds: a flag that is only on in one
+# configuration is a flag whose absence nobody notices.
+add_project_arguments('-ffp-contract=off', language: c_family)
+
 if get_option('no_shaders')
     add_project_arguments('-DNO_SHADERS=1', language: c_family)
 endif
