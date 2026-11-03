@@ -595,7 +595,7 @@ static void OpenLogFile(NSString* name);
     /*	Pass 1: enumerate over graph setting node attributes for each stage.
             We use pointers as node names for simplicity of generation.
     */
-    arcTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"node");
+    arcTemplate = [graphVizTemplate oo_stringForKey:@"node"];
     foreach (stage, [_stagesByName allValues]) {
         [graphViz appendFormat:arcTemplate, stage, [stage class], [stage name]];
     }
@@ -604,8 +604,8 @@ static void OpenLogFile(NSString* name);
 
     /*	Pass 2: enumerate over graph setting forward arcs for each dependency.
      */
-    arcTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"forwardArc");
-    startTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"startArc");
+    arcTemplate = [graphVizTemplate oo_stringForKey:@"forwardArc"];
+    startTemplate = [graphVizTemplate oo_stringForKey:@"startArc"];
     foreach (stage, [_stagesByName allValues]) {
         deps = [stage resolvedDependencies];
         if ([deps count] != 0) {
@@ -621,8 +621,8 @@ static void OpenLogFile(NSString* name);
 
     /*	Pass 3: enumerate over graph setting backward arcs for each dependent.
      */
-    arcTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"backwardArc");
-    endTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"endArc");
+    arcTemplate = [graphVizTemplate oo_stringForKey:@"backwardArc"];
+    endTemplate = [graphVizTemplate oo_stringForKey:@"endArc"];
     foreach (stage, [_stagesByName allValues]) {
         deps = [stage resolvedDependents];
         if ([deps count] != 0) {

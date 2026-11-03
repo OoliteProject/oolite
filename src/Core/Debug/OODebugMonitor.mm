@@ -254,9 +254,9 @@ NSString* NSApplicationWillTerminateNotification = @"ApplicationWillTerminate";
         klass = [NSObject class];
 
     result = [_configOverrides objectForKey:key];
-    if (![result isKindOfClass:klass] && result != [OONull null])
+    if (![result isKindOfClass:klass] && result != [NSNull null])
         result = [_configFromOXPs objectForKey:key];
-    if (![result isKindOfClass:klass] && result != [OONull null])
+    if (![result isKindOfClass:klass] && result != [NSNull null])
         result = [[value retain] autorelease];
     if (result == [OONull null])
         result = nil;

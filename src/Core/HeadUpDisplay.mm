@@ -1057,7 +1057,7 @@ OOINLINE void GLColorWithOverallAlpha(const GLfloat* color, GLfloat alpha)
     }
 
     // use the selector value stored during init.
-    [self performSelector:sCurrentDrawItem->selector withObject:info];
+    [self performSelector:(SEL)[(NSValue*)[sCurrentDrawItem objectAtIndex:WIDGET_SELECTOR] pointerValue] withObject:info];
     OOCheckOpenGLErrors(@"HeadUpDisplay after drawHUDItem %@", info);
 
     OOVerifyOpenGLState();

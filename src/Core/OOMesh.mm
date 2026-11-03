@@ -1020,8 +1020,8 @@ static NSString* NormalModeDescription(OOMeshNormalMode mode)
     vertData = oo::PListView(dict).get<NSData*>(@"vertex data");
     faceData = oo::PListView(dict).get<NSData*>(@"face data");
 
-    mtlKeys = oo::PListView(dict).get<NSArray*>(@"material keys");
-    _normalMode = oo::PListView(dict).get<unsigned char>(@"normal mode");
+    mtlKeys = [dict oo_arrayForKey:@"material keys"];
+    _normalMode = [dict oo_unsignedCharForKey:@"normal mode"];
     BOOL includeNormals = IsPerVertexNormalMode((OOMeshNormalMode)_normalMode);
 
     // Ensure we have all the required data elements.

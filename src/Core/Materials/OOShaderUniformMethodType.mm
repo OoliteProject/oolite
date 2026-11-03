@@ -65,10 +65,8 @@ OOShaderUniformType OOShaderUniformTypeFromMethod(Method method)
         return kOOShaderUniformTypeInvalid;
 
     for (i = kOOShaderUniformTypeInvalid + 1; i != kOOShaderUniformTypeCount; ++i) {
-        if (sTemplates[i] != NULL && strcmp(sTemplates[i], typeCode) == 0) {
-            result = (OOShaderUniformType)i;
-            break;
-        }
+        if (sTemplates[i] != NULL && strcmp(sTemplates[i], typeCode) == 0)
+            return (OOShaderUniformType)i;
     }
 
     free(typeCode);

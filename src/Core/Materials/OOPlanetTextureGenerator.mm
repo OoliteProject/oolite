@@ -412,7 +412,7 @@ enum {
         float normalScale = (1 << _planetScale)
 #ifndef NDEBUG
             // test-release only, make normalScale adjustable from within user defaults
-            * oo::PListView([NSUserDefaults standardUserDefaults]).get<float>(@"p3dnsf", 1.0f)
+            * [[NSUserDefaults standardUserDefaults] oo_floatForKey:@"p3dnsf" defaultValue:1.0f]
 #endif
             ; // float normalScale = ...
         if (!generateNormalMap)

@@ -377,7 +377,7 @@ MA 02110-1301, USA.
     if (definition == nil) {
         return UNITS_TONS;
     }
-    return OOMassUnitFromNumber(oo::PListView(definition).get<unsigned int>(kOOCommodityContainer));
+    return (OOMassUnit)[definition oo_unsignedIntForKey:kOOCommodityContainer];
 }
 
 - (OOCargoQuantity)generateQuantityForGood:(NSDictionary*)good inEconomy:(OOEconomyID)economy
@@ -527,7 +527,7 @@ MA 02110-1301, USA.
         [tmp oo_setInteger:import forKey:kOOCommodityLegalityImport];
     }
 
-    NSInteger exportValue = oo::PListView(rule).get<NSInteger>(kOOCommodityMarketLegalityExport, -1);
+    NSInteger exportValue = [rule oo_integerForKey:kOOCommodityMarketLegalityExport defaultValue:-1];
     if (exportValue >= 0) {
         [tmp oo_setInteger:import forKey:kOOCommodityLegalityExport];
     }

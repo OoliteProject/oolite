@@ -230,9 +230,9 @@ OOSystemLayer OOSystemLayerFromNumber(unsigned int number)
             manifest = oo::PListView(key).at<NSString*>(0);
             if ([ResourceManager manifestForIdentifier:manifest] != nil) {
                 //				OOLog(@"importing",@"%@ -> %@",keyStr,[scripted objectForKey:keyStr]);
-                [self setProperty:oo::PListView(key).at<NSString*>(2)
-                     forSystemKey:oo::PListView(key).at<NSString*>(1)
-                         andLayer:OOSystemLayerFromNumber(static_cast<unsigned int>(oo::PListView(key).at<int>(3)))
+                [self setProperty:[key oo_stringAtIndex:2]
+                     forSystemKey:[key oo_stringAtIndex:1]
+                         andLayer:(OOSystemLayer)[key oo_intAtIndex:3]
                           toValue:[scripted objectForKey:keyStr]
                      fromManifest:manifest];
                 // and doing this set stores it into the manager's copy
@@ -421,10 +421,10 @@ OOSystemLayer OOSystemLayerFromNumber(unsigned int number)
 
 - (void)setProperties:(NSDictionary*)properties inDescription:(OOSystemDescriptionEntry*)desc
 {
-    // Range-checked as the number it is read as, then converted: the enum only ever holds a layer.
-    unsigned int layerNumber = oo::PListView(properties).get<unsigned int>(kOOSystemLayerProperty, OO_LAYER_OXP_STATIC);
-    if (layerNumber > OO_LAYER_OXP_PRIORITY) {
-        OOLog(@"system.description.error", @"Layer %u is not a valid layer number in system information.", layerNumber);
+    OOSystemLayer layer = (OOSystemLayer)[properties oo_unsignedIntForKey:kOOSystemLayerProperty defaultValue:OO_LAYER_OXP_STATIC];
+    if (layer > OO_LAYER_OXP_PRIORITY) {
+        OOLog(@"system.description.error", @"Layer %u is not a valid layer number in system information.", layer);
+        layer = OO_LAYER_OXP_PRIORITY;
     }
     OOSystemLayer layer = OOSystemLayerFromNumber(layerNumber);
     NSString* key = nil;

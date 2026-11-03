@@ -82,6 +82,10 @@ declaration, in particular:
 
 */
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 NSString* CargoTypeToString(OOCargoType cargo) CONST_FUNC;
 OOCargoType StringToCargoType(NSString* string) PURE_FUNC;
 

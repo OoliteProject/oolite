@@ -196,7 +196,7 @@ static NSComparisonResult goodsSorter(id a, id b, void* context);
     if (definition == nil) {
         return UNITS_TONS;
     }
-    return OOMassUnitFromNumber(oo::PListView(definition).get<unsigned int>(kOOCommodityContainer));
+    return (OOMassUnit)[definition oo_unsignedIntForKey:kOOCommodityContainer];
 }
 
 - (NSUInteger)exportLegalityForGood:(OOCommodityType)good

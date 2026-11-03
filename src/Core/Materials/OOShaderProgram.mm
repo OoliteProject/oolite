@@ -104,7 +104,7 @@ static NSString* GetGLSLInfoLog(GLhandleARB shaderObject);
 
     // Use cache to avoid creating duplicate shader programs -- saves on GPU resources and potentially state changes.
     // FIXME: probably needs to respond to graphics resets.
-    result = CachedShaderProgram(cacheKey);
+    result = (OOShaderProgram*)[[sShaderCache objectForKey:cacheKey] pointerValue];
 
     if (result == nil) {
         // No cached program; create one...
@@ -142,7 +142,7 @@ static NSString* GetGLSLInfoLog(GLhandleARB shaderObject);
     // Use cache to avoid creating duplicate shader programs -- saves on GPU resources and potentially state changes.
     // FIXME: probably needs to respond to graphics resets.
     cacheKey = [NSString stringWithFormat:@"vertex:%@\nfragment:%@\n----\n%@", vertexShaderName, fragmentShaderName, prefixString ?: (NSString*)@""];
-    result = CachedShaderProgram(cacheKey);
+    result = (OOShaderProgram*)[[sShaderCache objectForKey:cacheKey] pointerValue];
 
     if (result == nil) {
         // No cached program; create one...

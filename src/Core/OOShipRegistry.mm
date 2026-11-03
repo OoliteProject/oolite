@@ -481,9 +481,9 @@ static NSString* const kVisualEffectDataCacheKey = @"visual effect data";
     NSMutableDictionary* demoList = [NSMutableDictionary dictionaryWithCapacity:8];
     NSMutableArray* demoClass = nil;
     foreach (key, demoShips) {
-        NSString* klass = oo::PListView(key).get<NSString*>(kOODemoShipClass, @"ship");
+        NSString* klass = [key oo_stringForKey:kOODemoShipClass defaultValue:@"ship"];
         if ([OOShipLibraryCategoryPlural(klass) length] == 0) {
-            OOLog(@"shipdata.load.warning", @"Unexpected class '%@' in shiplibrary.plist for '%@'", klass, oo::PListView(key).get<NSString*>(kOODemoShipKey));
+            OOLog(@"shipdata.load.warning", @"Unexpected class '%@' in shiplibrary.plist for '%@'", klass, [key oo_stringForKey:kOODemoShipKey]);
             klass = @"ship";
         }
         demoClass = [demoList objectForKey:klass];
@@ -495,7 +495,7 @@ static NSString* const kVisualEffectDataCacheKey = @"visual effect data";
         // add "name" object to dictionary from ship definition
         [demoEntry setObject:oo::PListView([self shipInfoForKey:oo::PListView(demoEntry).get<NSString*>(@"ship")]).get<NSString*>(kOODemoShipName) forKey:kOODemoShipName];
         // set "class" object to standard ship if not otherwise set
-        if (![oo::PListView(demoEntry).get<NSString*>(kOODemoShipClass, nil) isEqualToString:klass]) {
+        if (![[demoEntry oo_stringForKey:kOODemoShipClass defaultValue:nil] isEqualToString:klass]) {
             [demoEntry setObject:klass forKey:kOODemoShipClass];
         }
         [demoClass addObject:demoEntry];
@@ -1108,10 +1108,7 @@ static NSString* const kVisualEffectDataCacheKey = @"visual effect data";
     */
 
     // add default [shipKey] role
-    NSMutableDictionary* mutableDict = [NSMutableDictionary dictionary];
-    for (const auto& [parsedRole, weight] : OOParseRolesFromString(oo::StdString(roles))) {
-        [mutableDict setObject:[NSNumber numberWithFloat:weight] forKey:oo::NSStringFrom(parsedRole)];
-    }
+    NSMutableDictionary* mutableDict = [NSMutableDictionary dictionaryWithDictionary:rolesAndWeights];
     [mutableDict setObject:[NSNumber numberWithFloat:1.0] forKey:[[[NSString alloc] initWithFormat:@"[%@]", shipKey] autorelease]];
     rolesAndWeights = mutableDict;
 

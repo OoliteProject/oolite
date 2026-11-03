@@ -413,13 +413,13 @@ static BOOL sRunningScript = NO;
     double lhsValue, rhsValue;
     BOOL lhsFlag, rhsFlag;
 
-    opType = (OOOperationType)oo::PListView(scriptCondition).at<unsigned int>(0);
+    opType = (OOOperationType)[scriptCondition oo_unsignedIntAtIndex:0];
     if (opType == OP_FALSE)
         return NO;
 
-    selectorString = oo::PListView(scriptCondition).at<NSString*>(2);
-    comparator = (OOComparisonType)oo::PListView(scriptCondition).at<unsigned int>(3);
-    operandArray = oo::PListView(scriptCondition).at<NSArray*>(4);
+    selectorString = [scriptCondition oo_stringAtIndex:2];
+    comparator = (OOComparisonType)[scriptCondition oo_unsignedIntAtIndex:3];
+    operandArray = [scriptCondition oo_arrayAtIndex:4];
 
     // Transform mission/local var ops into string ops.
     if (opType == OP_MISSION_VAR) {

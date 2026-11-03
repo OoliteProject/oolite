@@ -704,10 +704,10 @@ NSComparisonResult CompareGPUSettingsByPriority(id a, id b, void* context)
     NSString* keyA = a;
     NSString* keyB = b;
     NSDictionary* configurations = (NSDictionary*)context;
-    NSDictionary* dictA = oo::PListView(configurations).get<NSDictionary*>(keyA);
-    NSDictionary* dictB = oo::PListView(configurations).get<NSDictionary*>(keyB);
-    double precedenceA = oo::PListView(dictA).get<double>(@"precedence", 1);
-    double precedenceB = oo::PListView(dictB).get<double>(@"precedence", 1);
+    NSDictionary* dictA = [configurations oo_dictionaryForKey:keyA];
+    NSDictionary* dictB = [configurations oo_dictionaryForKey:keyB];
+    double precedenceA = [dictA oo_doubleForKey:@"precedence" defaultValue:1];
+    double precedenceB = [dictB oo_doubleForKey:@"precedence" defaultValue:1];
 
     if (precedenceA > precedenceB)
         return NSOrderedAscending;

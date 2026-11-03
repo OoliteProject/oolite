@@ -462,6 +462,11 @@ static BOOL NameIsTaken(NSString* name, NSSet* uniqueSet);
 
 NSString* GraphVizTokenString(NSString* string, NSMutableSet* uniqueSet)
 {
+    NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
+
+    BOOL lastWasUnderscore = NO;
+    NSUInteger i, length = [string length], ri = 0;
+    std::vector<unichar> result(length);
     NSString* token = nil;
     @autoreleasepool {
         BOOL lastWasUnderscore = NO;
@@ -496,11 +501,10 @@ NSString* GraphVizTokenString(NSString* string, NSMutableSet* uniqueSet)
             token = @"_";
         }
 
-        if (NameIsTaken(token, uniqueSet)) {
-            if (!lastWasUnderscore)
-                token = [token stringByAppendingString:@"_"];
-            NSString* uniqueToken = nil;
-            unsigned uniqueID = 2;
+        token = [NSString stringWithCharacters:result.data() length:ri];
+    } else {
+        token = @"_";
+    }
 
             for (;;) {
                 uniqueToken = [NSString stringWithFormat:@"%@%u", token, uniqueID];
