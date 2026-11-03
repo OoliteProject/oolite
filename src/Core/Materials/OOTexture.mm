@@ -357,7 +357,11 @@ static NSString* sGlobalTraceContext = nil;
     // Keeping around unused, cached textures is unhelpful at this point.
     DESTROY(sRecentTextures);
 
-    for (textureEnum = [sAllLiveTextures objectEnumerator]; (texture = (id)[[textureEnum nextObject] pointerValue]);) {
+    if (sAllLiveTextures == NULL)
+        return;
+    // A copy: the set is unordered (as the NSSet was) and must not change under the loop.
+    const std::vector<OOTexture*> textures(sAllLiveTextures->begin(), sAllLiveTextures->end());
+    for (OOTexture* texture : textures) {
         [texture forceRebind];
     }
 }
@@ -378,10 +382,11 @@ static NSString* sGlobalTraceContext = nil;
 
 + (NSSet*)allTextures
 {
-    NSMutableSet* result = [NSMutableSet setWithCapacity:[sAllLiveTextures count]];
-    NSValue* box = nil;
-    foreach (box, sAllLiveTextures) {
-        [result addObject:(id)[box pointerValue]];
+    NSMutableSet* result = [NSMutableSet setWithCapacity:(sAllLiveTextures != NULL) ? sAllLiveTextures->size() : 0];
+    if (sAllLiveTextures != NULL) {
+        for (OOTexture* texture : *sAllLiveTextures) {
+            [result addObject:texture];
+        }
     }
 
     return result;

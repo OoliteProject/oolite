@@ -26,6 +26,7 @@ MA 02110-1301, USA.
 */
 
 #import "OOFoundation.h"
+#import "oofnd/objc/OOObject.h"
 #include <quickjs.h>
 
 @interface OOJSFunction : OOObject {

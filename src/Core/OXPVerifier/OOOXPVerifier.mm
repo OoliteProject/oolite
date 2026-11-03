@@ -313,12 +313,12 @@ static void OpenLogFile(NSString* name);
     NSString* messageClass = nil;
     id verbose = nil;
 
-    OOLogSetShowMessageClassTemporary(oo::PListView(_verifierPList).get<bool>(@"logShowMessageClassOverride", NO));
+    OOLogSetShowMessageClassTemporary(oo::PListView(_verifierPList).get<BOOL>(@"logShowMessageClassOverride", NO));
 
     overrides = oo::PListView(_verifierPList).get<NSDictionary*>(@"logControlOverride");
     foreachkey(messageClass, overrides)
     {
-        OOLogSetDisplayMessagesInClass(messageClass, oo::PListView(overrides).get<bool>(messageClass, NO));
+        OOLogSetDisplayMessagesInClass(messageClass, oo::PListView(overrides).get<BOOL>(messageClass, NO));
     }
 
     /*	Since actually editing logControlOverride is a pain, we also allow
@@ -595,7 +595,7 @@ static void OpenLogFile(NSString* name);
     /*	Pass 1: enumerate over graph setting node attributes for each stage.
             We use pointers as node names for simplicity of generation.
     */
-    arcTemplate = [graphVizTemplate oo_stringForKey:@"node"];
+    arcTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"node");
     foreach (stage, [_stagesByName allValues]) {
         [graphViz appendFormat:arcTemplate, stage, [stage class], [stage name]];
     }
@@ -604,8 +604,8 @@ static void OpenLogFile(NSString* name);
 
     /*	Pass 2: enumerate over graph setting forward arcs for each dependency.
      */
-    arcTemplate = [graphVizTemplate oo_stringForKey:@"forwardArc"];
-    startTemplate = [graphVizTemplate oo_stringForKey:@"startArc"];
+    arcTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"forwardArc");
+    startTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"startArc");
     foreach (stage, [_stagesByName allValues]) {
         deps = [stage resolvedDependencies];
         if ([deps count] != 0) {
@@ -621,8 +621,8 @@ static void OpenLogFile(NSString* name);
 
     /*	Pass 3: enumerate over graph setting backward arcs for each dependent.
      */
-    arcTemplate = [graphVizTemplate oo_stringForKey:@"backwardArc"];
-    endTemplate = [graphVizTemplate oo_stringForKey:@"endArc"];
+    arcTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"backwardArc");
+    endTemplate = oo::PListView(graphVizTemplate).get<NSString*>(@"endArc");
     foreach (stage, [_stagesByName allValues]) {
         deps = [stage resolvedDependents];
         if ([deps count] != 0) {
@@ -665,7 +665,7 @@ static void OpenLogFile(NSString* name)
 {
     //	Open log file in appropriate application / provide feedback.
 
-    if (oo::PListView([NSUserDefaults standardUserDefaults]).get<bool>(@"oxp-verifier-open-log", YES)) {
+    if (oo::PListView([NSUserDefaults standardUserDefaults]).get<BOOL>(@"oxp-verifier-open-log", YES)) {
 #if OOLITE_MAC_COCOA_UI
         [[NSWorkspace sharedWorkspace] openFile:OOLogHandlerGetLogPath()];
 #elif OOLITE_WINDOWS

@@ -43,7 +43,7 @@ SOFTWARE.
 // The same for classes rooted on OOObject (ADR-0029).
 @interface OOObject (OOExtensions)
 
-#ifdef OO_DEBUG_MONITOR_ENABLED
+#ifndef NDEBUG
 
 + (size_t)oo_instanceSize;
 - (size_t)oo_objectSize;

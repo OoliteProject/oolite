@@ -413,13 +413,13 @@ static BOOL sRunningScript = NO;
     double lhsValue, rhsValue;
     BOOL lhsFlag, rhsFlag;
 
-    opType = (OOOperationType)[scriptCondition oo_unsignedIntAtIndex:0];
+    opType = (OOOperationType)oo::PListView(scriptCondition).at<unsigned int>(0);
     if (opType == OP_FALSE)
         return NO;
 
-    selectorString = [scriptCondition oo_stringAtIndex:2];
-    comparator = (OOComparisonType)[scriptCondition oo_unsignedIntAtIndex:3];
-    operandArray = [scriptCondition oo_arrayAtIndex:4];
+    selectorString = oo::PListView(scriptCondition).at<NSString*>(2);
+    comparator = (OOComparisonType)oo::PListView(scriptCondition).at<unsigned int>(3);
+    operandArray = oo::PListView(scriptCondition).at<NSArray*>(4);
 
     // Transform mission/local var ops into string ops.
     if (opType == OP_MISSION_VAR) {
@@ -1777,7 +1777,7 @@ static int shipsFound;
                 alignment = GUI_ALIGN_RIGHT;
             }
             id colorDesc = [choiceOpts objectForKey:@"color"];
-            if (oo::PListView(choiceOpts).get<bool>(@"unselectable")) {
+            if (oo::PListView(choiceOpts).get<BOOL>(@"unselectable")) {
                 selectable = NO;
             }
             if (colorDesc != nil) {

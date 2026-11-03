@@ -233,7 +233,7 @@ MA 02110-1301, USA.
     }
 
     if (!JS_IsObject(rval)) { // Unlike JSVAL_IS_OBJECT(), false for null, which gets the same message below.
-        OOLog(@"script.commodityScript.error", @"Could not update %@ commodity definition for %@ - return value invalid", errorType, [good oo_stringForKey:kOOCommodityKey]);
+        OOLog(@"script.commodityScript.error", @"Could not update %@ commodity definition for %@ - return value invalid", errorType, oo::PListView(good).get<NSString*>(kOOCommodityKey));
         OOJSFreeValue(context, rval);
         OOJSRelinquishContext(context);
         return good;
@@ -377,7 +377,7 @@ MA 02110-1301, USA.
     if (definition == nil) {
         return UNITS_TONS;
     }
-    return (OOMassUnit)[definition oo_unsignedIntForKey:kOOCommodityContainer];
+    return OOMassUnitFromNumber(oo::PListView(definition).get<unsigned int>(kOOCommodityContainer));
 }
 
 - (OOCargoQuantity)generateQuantityForGood:(NSDictionary*)good inEconomy:(OOEconomyID)economy
@@ -527,7 +527,7 @@ MA 02110-1301, USA.
         [tmp oo_setInteger:import forKey:kOOCommodityLegalityImport];
     }
 
-    NSInteger exportValue = [rule oo_integerForKey:kOOCommodityMarketLegalityExport defaultValue:-1];
+    NSInteger exportValue = oo::PListView(rule).get<NSInteger>(kOOCommodityMarketLegalityExport, -1);
     if (exportValue >= 0) {
         [tmp oo_setInteger:import forKey:kOOCommodityLegalityExport];
     }
