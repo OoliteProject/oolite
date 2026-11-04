@@ -27,9 +27,9 @@ SOFTWARE.
 
 #include "OOJSEngineTimeManagement.h"
 #include "OOObjCPList.h"
-#include "oofnd/String.hpp"
 #include "oofnd/Log.hpp"
 #include "oofnd/StdLib.hpp"
+#include "oofnd/String.hpp"
 #include "oofnd/objc/OOAssert.h"
 
 /*	The SpiderMonkey version of this file implemented the time limiter
@@ -511,41 +511,6 @@ OOTimeProfileEntry::OOTimeProfileEntry(const char* name)
         }
     }
 }
-
-#if OOJS_QUICKJS_CALL_HOOK
-OOTimeProfileEntry::OOTimeProfileEntry(JSValueConst function, JSContext* context)
-    : OOTimeProfileEntry(static_cast<const char*>(nullptr))
-{
-    // Temporarily disable profiling so we don't profile the profiler while it's profiling the profilee.
-    sProfiling = false;
-    _isJavaScriptFrame = true;
-
-    JSAtom nameAtom, fileAtom;
-    int line;
-    std::string funcName;
-    std::optional<std::string> location;
-    if (JS_GetFunctionInfo(context, function, &nameAtom, &fileAtom, &line)) {
-        if (nameAtom != JS_ATOM_NULL) {
-            funcName = cxx_OOStringFromJSID(nameAtom).value_or("");
-            JS_FreeAtom(context, nameAtom);
-        }
-        if (fileAtom != JS_ATOM_NULL) {
-            location = oo::str::format("%s:%i", cxx_OOStringFromJSID(fileAtom).value_or("").c_str(), line);
-            JS_FreeAtom(context, fileAtom);
-        }
-    }
-    if (funcName.empty())
-        funcName = "<anonymous>";
-
-    if (location.has_value()) {
-        _function = oo::str::format("(%s) %s", location->c_str(), funcName.c_str());
-    } else
-        _function = funcName;
-
-    sProfiling = true;
-}
-#endif
-
 
 void OOTimeProfileEntry::addSampleWithTotalTime(OOTimeDelta totalTime, OOTimeDelta selfTime)
 {
