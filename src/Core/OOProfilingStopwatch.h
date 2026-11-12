@@ -88,7 +88,7 @@ typedef DWORD OOHighResTimeValue;  // Rolls over once every 50 days, but we can
   do {                             \
     (void)time;                    \
   } while (0)
-#define OOCopyHighResTime(time) ((OOHighResTimeValue)time)
+#define OOCopyHighResTime(time) (static_cast<OOHighResTimeValue>(time))
 
 #else
 /*	...otherwise use the performance counter, so the profiler can time short
@@ -131,7 +131,7 @@ OOINLINE OOHighResTimeValue OOGetHighResTime(void) {
   do {                             \
     (void)time;                    \
   } while (0)
-#define OOCopyHighResTime(time) ((OOHighResTimeValue)time)
+#define OOCopyHighResTime(time) (static_cast<OOHighResTimeValue>(time))
 
 #endif
 
