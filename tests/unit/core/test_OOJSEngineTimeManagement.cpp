@@ -58,8 +58,8 @@ void OOJSExcludeTimeFromLimiter(OOTimeDelta)  {}
 JSContext *gOOJSMainThreadContext = nullptr;
 
 // What the hook's tracing names a JavaScript function with. No JavaScript function runs here.
-std::string cxx_OOJSDescribeValue(JSContext *, JSValueConst, bool)  { return "?"; }
-std::optional<std::string> cxx_OOStringFromJSID(JSAtom)  { return std::nullopt; }
+std::string OOJSDescribeValue(JSContext *, JSValueConst, bool)  { return "?"; }
+std::optional<std::string> OOStringFromJSID(JSAtom)  { return std::nullopt; }
 #endif
 
 
