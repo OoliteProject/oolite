@@ -27,6 +27,7 @@ Chris Crowther (hikari)
 Blake Deakins (Cmd. Cheyd)
 Griff
 Jelmer Graafstra
+David Hobley (hobleyd)
 James Hobson (Cmdr James)
 Sergey Ilinykh (rion)
 Influence D
@@ -53,6 +54,7 @@ Nick Rogers (phkb)
 Jay Roper (Halfhand)
 Darren Salt (dsalt/_ds_)
 Adam Sampson
+Jon Seaman (jonmseaman)
 Rob C. Skilton (KZ9999)
 Alex Smith
 Dylan Smith (winston)
@@ -65,6 +67,7 @@ Eric Walch
 Michael Werle (Micha)
 Ken Whaley (Bogatyr)
 Gary Wong (Y A J)
+Kieron Wray (stickleprojects)
 Alexander Yancharuk
 
 Library credits:
@@ -74,6 +77,7 @@ libpng: Glenn Randers-Pehrson, Andreas Dilger, Guy Eric Schalnat
         and contributors.
 SDL - Simple DirectMedia Layer: Sam Lantinga and contributors.
 SpiderMonkey: Brendan Eich et al, Mozilla Foundation.
+QuickJS-ng: Fabrice Bellard, Charlie Gordon, Ben Noordhuis, Saúl Ibarra Corretgé, and contributors
 LibOgg/LibVorbis: Xiph.Org Foundation.
 MiniZip: Gilles Vollant, Mathias Svensson and others
 
