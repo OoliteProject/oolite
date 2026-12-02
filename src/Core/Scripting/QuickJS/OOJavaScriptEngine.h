@@ -71,6 +71,15 @@ MA 02110-1301, USA.
 
 #define OOJS_QUICKJS 1
 
+/*	quickjs-ng 0.18.0 passes the context rather than the runtime to the
+        interrupt handler.
+*/
+#if QJS_VERSION_MAJOR > 0 || QJS_VERSION_MINOR >= 18
+typedef JSContext OOJSInterruptHandlerArg;
+#else
+typedef JSRuntime OOJSInterruptHandlerArg;
+#endif
+
 #define OOJSENGINE_MONITOR_SUPPORT OO_DEBUG_MONITOR_ENABLED
 
 /*	Profiling of native functions (the debug console's profile(), getProfile()
