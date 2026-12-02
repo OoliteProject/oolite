@@ -1,16 +1,16 @@
 --- a/quickjs.c
 +++ b/quickjs.c
-@@ -381,6 +381,9 @@
- 
+@@ -382,6 +382,9 @@
      JSInterruptHandler *interrupt_handler;
      void *interrupt_opaque;
-+
+ 
 +    JSFunctionCallHook *function_call_hook; /* Oolite */
 +    void *function_call_hook_opaque;
- 
++
      JSPromiseHook *promise_hook;
      void *promise_hook_opaque;
-@@ -2474,6 +2477,12 @@
+     // for smuggling the parent promise from js_promise_then
+@@ -2475,6 +2478,12 @@
      rt->interrupt_opaque = opaque;
  }
  
@@ -23,7 +23,7 @@
  void JS_SetCanBlock(JSRuntime *rt, bool can_block)
  {
      rt->can_block = can_block;
-@@ -18099,6 +18108,10 @@
+@@ -18114,6 +18123,10 @@
              pc = sf->cur_pc;
              sf->prev_frame = rt->current_stack_frame;
              rt->current_stack_frame = sf;
@@ -34,7 +34,7 @@
              if (s->throw_flag)
                  goto exception;
              else
-@@ -18170,6 +18183,9 @@
+@@ -18185,6 +18198,9 @@
      sf->prev_frame = rt->current_stack_frame;
      rt->current_stack_frame = sf;
      ctx = b->realm; /* set the current realm */
@@ -44,7 +44,7 @@
  
  #ifdef ENABLE_DUMPS // JS_DUMP_BYTECODE_STEP
      if (check_dump_flag(ctx->rt, JS_DUMP_BYTECODE_STEP))
-@@ -20970,6 +20986,9 @@
+@@ -20985,6 +21001,9 @@
              JS_FreeValue(ctx, *pval);
          }
      }
@@ -54,7 +54,7 @@
      rt->current_stack_frame = sf->prev_frame;
      return ret_val;
  }
-@@ -31785,6 +31804,24 @@
+@@ -31781,6 +31800,24 @@
      return JS_DupAtom(ctx, b->filename);
  }
  
@@ -81,9 +81,9 @@
      return JS_DupAtom(ctx, m->module_name);
 --- a/quickjs.h
 +++ b/quickjs.h
-@@ -1186,6 +1186,20 @@
+@@ -1191,6 +1191,20 @@
  /* return != 0 if the JS code needs to be interrupted */
- typedef int JSInterruptHandler(JSRuntime *rt, void *opaque);
+ typedef int JSInterruptHandler(JSContext *ctx, void *opaque);
  JS_EXTERN void JS_SetInterruptHandler(JSRuntime *rt, JSInterruptHandler *cb, void *opaque);
 +/* Oolite: called when a bytecode function is entered (entering = true) and
 +   left (entering = false), including each resumption and suspension of a

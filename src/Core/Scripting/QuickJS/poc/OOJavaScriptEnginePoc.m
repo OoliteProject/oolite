@@ -40,7 +40,7 @@ MA 02110-1301, USA.
 static OOJavaScriptEngine* sSharedEngine = nil;
 JSContext* gOOJSMainThreadContext = NULL;
 
-static int InterruptHandler(JSRuntime* runtime, void* opaque);
+static int InterruptHandler(OOJSInterruptHandlerArg* arg, void* opaque);
 static JSValue GlobalLog(OOJS_NATIVE_ARGS);
 
 static const JSCFunctionListEntry sGlobalMethods[] = {
@@ -316,7 +316,7 @@ void OOJSResumeTimeLimiter(void)
         SpiderMonkey operation callback no watchdog thread is needed. Returning
         non-zero throws an uncatchable error, which unwinds all JS frames.
 */
-static int InterruptHandler(JSRuntime* runtime, void* opaque)
+static int InterruptHandler(OOJSInterruptHandlerArg* arg, void* opaque)
 {
     if (EXPECT(sLimiterStartDepth == 0 || sLimiterPauseDepth > 0))
         return 0;

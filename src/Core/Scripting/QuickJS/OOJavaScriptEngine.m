@@ -112,7 +112,7 @@ static JSValue sLegacyConstRewriter = JS_UNDEFINED;
 NSString* const kOOJavaScriptEngineWillResetNotification = @"org.aegidian.oolite OOJavaScriptEngine will reset";
 NSString* const kOOJavaScriptEngineDidResetNotification = @"org.aegidian.oolite OOJavaScriptEngine did reset";
 
-static int InterruptHandler(JSRuntime* runtime, void* opaque);
+static int InterruptHandler(OOJSInterruptHandlerArg* arg, void* opaque);
 static void RegisterStandardObjectConverters(JSContext* context);
 static void RemoveNonSpiderMonkeyGlobals(JSContext* context, JSValueConst global);
 static void LoadCompatibilityScript(JSContext* context);
@@ -690,7 +690,7 @@ void OOJSExcludeTimeFromLimiter(OOTimeDelta time)
         SpiderMonkey operation callback no watchdog thread is needed. Returning
         non-zero throws an uncatchable error, which unwinds all JS frames.
 */
-static int InterruptHandler(JSRuntime* runtime, void* opaque)
+static int InterruptHandler(OOJSInterruptHandlerArg* arg, void* opaque)
 {
     if (EXPECT(sLimiterStartDepth == 0 || sLimiterPauseDepth > 0))
         return 0;
