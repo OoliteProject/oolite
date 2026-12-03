@@ -57,6 +57,8 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: './build/documentation/site'
+      - name: Wait before deploy
+        run: sleep 15
       - name: Deploy to GitHub Pages
         id: deployment
         if: github.ref == 'refs/heads/master'
