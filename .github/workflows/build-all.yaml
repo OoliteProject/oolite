@@ -242,11 +242,11 @@ jobs:
           ldconfig
       - name: Build Oolite
         run: |
-          ./mk.sh build test --setup-flags="-Ddocs=enabled"
+          ./mk.sh build debug --setup-flags="-Ddocs=enabled"
       - name: Test Oolite
         if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name
         run: |
-          ./mk.sh test test
+          ./mk.sh test debug
 
   build-flatpak:
     needs: clang-format-check
