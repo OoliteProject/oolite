@@ -9,7 +9,9 @@ project(
         check: true,
     ).stdout().strip(),
     default_options: [
-        'optimization=2',
+        'optimization=0',
+        'debug=true',
+        'b_ndebug=true',
     ],
 )
 
@@ -31,79 +33,47 @@ foreach line : file_contents.split('\n')
 endforeach
 add_project_arguments(
     '-DOO_VERSION_FULL="@0@"'.format(version_string),
-    '-DOO_BUILD_DATE="@0@"'.format(version_vars.get('app_date')),
-    '-DOO_BUILDER="@0@"'.format(version_vars.get('builder')),
+    '-DOO_BUILD_DATE="@0@"'.format(version_vars.get('app_date', '')),
+    '-DOO_BUILDER="@0@"'.format(version_vars.get('builder', '')),
     language: c_family,
 )
 
-is_debug = (get_option('optimization') == '0' or get_option('debug'))
+is_debug = get_option('oo_debug')
+
 if is_debug
     add_project_arguments(
-        '-O0',
         '-DDEBUG',
         '-DOO_DEBUG',
-        '-DOO_CHECK_GL_HEAVY=1',
         language: c_family,
     )
 endif
-
+if get_option('dev_release')
+    add_project_arguments('-DDEV_RELEASE', language: c_family)
+endif
+if get_option('oo_check_gl_heavy')
+    add_project_arguments('-DOO_CHECK_GL_HEAVY=1', language: c_family)
+endif
+if get_option('oo_debug_monitor_enabled')
+    add_project_arguments('-DOO_DEBUG_MONITOR_ENABLED=1', language: c_family)
+endif
+if get_option('oo_oxp_verifier_enabled')
+    add_project_arguments('-DOO_OXP_VERIFIER_ENABLED=1', language: c_family)
+endif
+if get_option('oo_localization_tools')
+    add_project_arguments('-DOO_LOCALIZATION_TOOLS=1', language: c_family)
+endif
+if get_option('debug_graphviz')
+    add_project_arguments('-DDEBUG_GRAPHVIZ=1', language: c_family)
+endif
+if get_option('oo_fov_inflight_control_enabled')
+    add_project_arguments('-DOO_FOV_INFLIGHT_CONTROL_ENABLED=1', language: c_family)
+endif
 if get_option('no_shaders')
     add_project_arguments('-DNO_SHADERS=1', language: c_family)
 endif
-
-if get_option('deployment_release')
-    add_project_arguments(
-        '-DNDEBUG',
-        '-DOO_CHECK_GL_HEAVY=0',
-        '-DOO_DEBUG_MONITOR_ENABLED=1',
-        '-DOO_OXP_VERIFIER_ENABLED=1',
-        '-DOO_LOCALIZATION_TOOLS=0',
-        '-DDEBUG_GRAPHVIZ=0',
-        '-DOO_FOV_INFLIGHT_CONTROL_ENABLED=0',
-        language: c_family,
-    )
-else
-    if get_option('oo_check_gl_heavy')
-        add_project_arguments('-DOO_CHECK_GL_HEAVY=1', language: c_family)
-    endif
-    if get_option('oo_exclude_debug_support')
-        add_project_arguments('-DNDEBUG', language: c_family)
-    endif
-    if get_option('oo_debug_monitor_enabled')
-        add_project_arguments('-DOO_DEBUG_MONITOR_ENABLED=1', language: c_family)
-    endif
-    if get_option('oo_oxp_verifier_enabled')
-        add_project_arguments('-DOO_OXP_VERIFIER_ENABLED=1', language: c_family)
-    endif
-    if get_option('oo_localization_tools')
-        add_project_arguments('-DOO_LOCALIZATION_TOOLS=1', language: c_family)
-    endif
-    if get_option('debug_graphviz')
-        add_project_arguments('-DDEBUG_GRAPHVIZ=1', language: c_family)
-    endif
-    if get_option('oo_fov_inflight_control_enabled')
-        add_project_arguments(
-            '-DOO_FOV_INFLIGHT_CONTROL_ENABLED=1',
-            language: c_family,
-        )
-    endif
-endif
-
-if get_option('dev_release')
-    add_project_arguments(
-        '-DDEV_RELEASE',
-        language: c_family,
-    )
-endif
-
 if get_option('oo_javascript_trace')
     add_project_arguments('-DMOZ_TRACE_JSCALLS=1', language: c_family)
 endif
 
 gnustep_folder = ''  # Not needed for Windows
-# dependencies, compiler/linker flags and build
 subdir('src')
-
-if get_option('quickjs_poc')
-    subdir('src/Core/Scripting/QuickJS/poc')
-endif

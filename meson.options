@@ -16,11 +16,11 @@ option('oo_fov_inflight_control_enabled', type: 'boolean', value: false,
        description: 'Enable in-flight Field of View (FOV) control adjustments')
 
 # Debugging and Heavy Instrumentation
-option('oo_check_gl_heavy', type: 'boolean', value: false,
-       description: 'Enable heavy OpenGL error checking and validation checks')
+option('oo_debug', type: 'boolean', value: false,
+       description: 'Add more debug output')
 
-option('oo_exclude_debug_support', type: 'boolean', value: false,
-       description: 'Force exclude developer debug features (strips diagnostic tools)')
+option('oo_check_gl_heavy', type: 'boolean', value: false,
+       description: 'Enable heavy OpenGL error cclhecking and validation checks')
 
 option('oo_debug_monitor_enabled', type: 'boolean', value: true,
        description: 'Enable Oolite debug monitor')
@@ -28,17 +28,14 @@ option('oo_debug_monitor_enabled', type: 'boolean', value: true,
 option('oo_oxp_verifier_enabled', type: 'boolean', value: true,
        description: 'Enable Oolite Expansion Pack (OXP) checking and verification stages')
 
-option('oo_localization_tools', type: 'boolean', value: true,
+option('oo_localization_tools', type: 'boolean', value: false,
        description: 'Enable development tools for processing and extracting localizations')
 
-option('debug_graphviz', type: 'boolean', value: true,
+option('debug_graphviz', type: 'boolean', value: false,
        description: 'Enable AI state-machine graph visualization via GraphViz syntax output')
 
 # Release Variant Control
-option('deployment_release', type: 'boolean', value: false,
-       description: 'Force a strict production deployment setup (overrides and disables most debugging instrumentation)')
-
-option('dev_release', type: 'boolean', value: false,
+option('dev_release', type: 'boolean', value: true,
        description: 'Mark the compilation as a development release')
 
 option('strip_bin', type: 'boolean', value: false, description: 'Enable stripping')
