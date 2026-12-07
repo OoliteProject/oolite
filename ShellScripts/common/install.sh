@@ -7,7 +7,6 @@ run_script() {
     local bindir="$2"
     local datadir="$3"
     local host_os="$4"
-    local deployment_release="$5"
 
     local script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
     pushd "$script_dir" > /dev/null

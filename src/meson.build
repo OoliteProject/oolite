@@ -75,7 +75,6 @@ install_args = [
     get_option('bindir'),
     get_option('datadir'),
     host_os,
-    get_option('deployment_release') ? 'yes' : 'no',
 ]
 install_script = files('../ShellScripts/common/install.sh')
 meson.add_install_script(bash_prog, install_script, install_args)

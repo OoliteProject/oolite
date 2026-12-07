@@ -163,13 +163,13 @@ show_help() {  # Script Help Menu
     echo -e "  \033[36mhelp\033[0m                           Show this breakdown menu"
     echo ""
     echo "Build Types:"
-    echo -e "  \033[32mdeployment, test, dev, debug\033[0m"
+    echo -e "  \033[32mdeployment, dev, debug\033[0m"
 }
 
 validate_build_type() {
     local build_type="$1"
-    if [[ "$build_type" != "deployment" && "$build_type" != "test" && "$build_type" != "dev" && "$build_type" != "debug" ]]; then
-        echo "❌ Invalid build_type '$build_type'. Expected: deployment, test, dev, or debug." >&2
+    if [[ "$build_type" != "deployment" && "$build_type" != "dev" && "$build_type" != "debug" ]]; then
+        echo "❌ Invalid build_type '$build_type'. Expected: deployment, dev, or debug." >&2
         exit 1
     fi
 }
@@ -183,13 +183,11 @@ execute_target() {  # Target Execution Logic
             validate_build_type "$build_type"
             if [[ "$build_type" == "deployment" ]]; then
                 # Arguments passed individually (acts like an array)
-                meson_setup "deployment" "-Ddeployment_release=true" "-Ddebug=false" "-Dstrip_bin=true" "-Db_lto=true"
-            elif [[ "$build_type" == "test" ]]; then
-                meson_setup "test" "-Ddebug=false" "-Dstrip_bin=true" "-Db_lto=true"
+                meson_setup "deployment" "-Doptimization=3" "-Db_lto=true" "-Dstrip_bin=true" "-Ddev_release=false"
             elif [[ "$build_type" == "dev" ]]; then
-                meson_setup "dev" "-Ddev_release=true" "-Ddebug=false" "-Dstrip_bin=false"
+                meson_setup "dev"
             elif [[ "$build_type" == "debug" ]]; then
-                meson_setup "debug" "-Ddebug=true" "-Dstrip_bin=false"
+                meson_setup "debug" "-Db_ndebug=false" "-Doo_debug=true" "-Doo_check_gl_heavy=true" "-Doo_localization_tools=true" "-Ddebug_graphviz=true"
             fi
             ;;
         compile)
