@@ -76,6 +76,12 @@ static const JSCFunctionListEntry sQuaternionProperties[] = {
     JS_CGETSET_MAGIC_DEF2("x", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_x, OOJS_PROP_READWRITE_CB),
     JS_CGETSET_MAGIC_DEF2("y", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_y, OOJS_PROP_READWRITE_CB),
     JS_CGETSET_MAGIC_DEF2("z", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_z, OOJS_PROP_READWRITE_CB),
+    // q[0] to q[3]: SpiderMonkey passed numeric ids to the class property hooks, whose
+    // ids for w, x, y, z are 0 to 3, and OXPs rely on it. Not enumerable, as they were not then.
+    JS_CGETSET_MAGIC_DEF2("0", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_w, 0),
+    JS_CGETSET_MAGIC_DEF2("1", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_x, 0),
+    JS_CGETSET_MAGIC_DEF2("2", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_y, 0),
+    JS_CGETSET_MAGIC_DEF2("3", QuaternionGetProperty, QuaternionSetProperty, kQuaternion_z, 0),
 };
 
 static const JSCFunctionListEntry sQuaternionMethods[] = {
