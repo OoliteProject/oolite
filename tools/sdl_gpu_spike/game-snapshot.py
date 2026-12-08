@@ -4,7 +4,8 @@
 Usage: game-snapshot.py <oolite binary> <output dir> <command>...
 
 Each command is JavaScript sent to the game's debug console, "sleep:<s>", or
-"key:<SDL key name>" to press and release a key (debug builds), or
+"key:<SDL key name>" to press and release a key (debug builds: ./mk.sh build
+debug, or any build without NDEBUG), or
 "script:<file>" to send a JavaScript file. With --scenario as the first
 command, the RenderTest OXP in scenarios/ is loaded; it drives the game
 through a fixed list of screens and quits (see its Config/script.js), so
@@ -20,7 +21,7 @@ macOS the pointer is first moved to the top left corner of the main display.
 Snapshots and Latest.log go to the output
 directory. Example, for the title screen:
 
-    game-snapshot.py build/meson_dev/oolite.app/Contents/MacOS/oolite out \
+    game-snapshot.py build/meson_debug/oolite.app/Contents/MacOS/oolite out \
         sleep:5 "takeSnapShot();" sleep:2 "quit();"
 
 The window is always 1280 x 720 points, whatever size the player last

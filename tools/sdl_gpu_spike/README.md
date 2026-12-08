@@ -370,6 +370,13 @@ Debug builds make these reproducible:
   generation races;
 - `console.simulateKey()` presses keys.
 
+These hooks, like the others this README calls debug-only, are compiled
+only without `NDEBUG`. Since #836 that means `./mk.sh build debug` (add
+`--setup-flags="-Drenderer=sdl_gpu"` for the SDL_GPU backend) or
+`-Db_ndebug=false`. Dev builds define `NDEBUG`, and there the scenario
+stops after the two title screens because `console.simulateKey()` is
+missing.
+
 Two runs of the same build match exactly, except for one 6x3 patch on the
 spawned ship (a light flasher) in the ship and lasers frames, which varies
 by up to 22/255 between runs. The check masks only that patch.
