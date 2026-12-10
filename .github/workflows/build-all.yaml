@@ -369,19 +369,17 @@ jobs:
         run: |
           pacman -Syu --noconfirm
           pacman -S --noconfirm --needed git
-      - name: Pre-setup ownership & curl token
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pre-setup ownership
         run: |
           mkdir -p "$GITHUB_WORKSPACE"
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          echo 'header = "Authorization: Bearer '$GITHUB_TOKEN'"' >> ~/.curlrc
-          echo 'header = "Accept: application/vnd.github+json"' >> ~/.curlrc
       - name: Checkout Oolite
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - name: Install packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ShellScripts/Linux/install_packages_root.sh --core
           pacman -S --noconfirm --needed glslang spirv-cross
@@ -389,6 +387,8 @@ jobs:
         run: |
           ShellScripts/Linux/build_gnustep.sh system
       - name: Install Mozilla static library
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ShellScripts/Linux/install_mozilla_js.sh system
           echo "/usr/local/lib" | tee -a /etc/ld.so.conf
@@ -402,7 +402,7 @@ jobs:
     needs: clang-format-check
     runs-on: windows-latest
     steps:
-      - name: Git line endings & curl token
+      - name: Git line endings
         run: |
           git config --global core.autocrlf false
           git config --global core.eol lf
@@ -422,9 +422,6 @@ jobs:
           MSYSTEM: UCRT64
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo 'header = "Authorization: Bearer '$GITHUB_TOKEN'"' >> ~/.curlrc
-          echo 'header = "Accept: application/vnd.github+json"' >> ~/.curlrc
-          cp ~/.curlrc /c/Users/runneradmin/.curlrc 2>/dev/null || true
           ShellScripts/Windows/install_deps.sh clang
           pacboy -S --noconfirm glslang:p spirv-cross:p
       - name: Build Oolite with SDL_GPU
