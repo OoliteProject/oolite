@@ -357,6 +357,90 @@ jobs:
             build/OoliteInstall*.exe
           retention-days: 5
 
+  # The SDL_GPU renderer (-Drenderer=sdl_gpu) on Linux, built but not
+  # packaged or released.
+  build-linux-sdl-gpu:
+    needs: clang-format-check
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Update Arch
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed git
+      - name: Pre-setup ownership
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Checkout Oolite
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ShellScripts/Linux/install_packages_root.sh --core
+          pacman -S --noconfirm --needed glslang spirv-cross
+      - name: Build GNUstep
+        run: |
+          ShellScripts/Linux/build_gnustep.sh system
+      - name: Install Mozilla static library
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ShellScripts/Linux/install_mozilla_js.sh system
+          echo "/usr/local/lib" | tee -a /etc/ld.so.conf
+          ldconfig
+      - name: Build Oolite with SDL_GPU
+        run: |
+          ./mk.sh build dev --setup-flags="-Drenderer=sdl_gpu" --github-repository="$GITHUB_REPOSITORY"
+
+  # The same on Windows. The runners have no GPU to run either on.
+  build-windows-sdl-gpu:
+    needs: clang-format-check
+    runs-on: windows-latest
+    steps:
+      - name: Git line endings
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          MSYSTEM: UCRT64
+          update: true
+          cache: false
+      - name: Checkout Oolite
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install packages
+        shell: msys2 {0}
+        env:
+          MSYSTEM: UCRT64
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ShellScripts/Windows/install_deps.sh clang
+          pacboy -S --noconfirm glslang:p spirv-cross:p
+      - name: Build Oolite with SDL_GPU
+        shell: msys2 {0}
+        env:
+          MSYSTEM: UCRT64
+          PYTHONUTF8: "1"
+        run: |
+          ./mk.sh build dev --setup-flags="-Drenderer=sdl_gpu" --github-repository="$GITHUB_REPOSITORY"
+      # No GPU here, but Windows' D3DCompile is: compile the built-in shaders
+      # as the Direct3D 12 path would.
+      - name: Compile the shaders for Direct3D 12
+        shell: msys2 {0}
+        env:
+          MSYSTEM: UCRT64
+        run: |
+          meson compile -C build/meson_dev oogpu-hlsl-check
+          build/meson_dev/src/Core/Renderer/oogpu-hlsl-check.exe tools/sdl_gpu_spike/builtin-programs.tsv
+
   build-macos:
     needs: clang-format-check
     strategy:
@@ -408,6 +492,36 @@ jobs:
           path: |
             build/Oolite*.dmg
           retention-days: 5
+
+  # The SDL_GPU renderer on macOS (Metal), built but not packaged or released.
+  build-macos-sdl-gpu:
+    needs: clang-format-check
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - name: Checkout Oolite
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install packages
+        run: |
+          ShellScripts/macOS/install_packages.sh
+          brew install glslang spirv-cross
+      - name: Restore Mozilla static library
+        id: mozilla-js-cache
+        uses: actions/cache@v4
+        with:
+          path: build/mozilla_js
+          key: mozilla-js-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ShellScripts/macOS/build_mozilla_js.sh', 'ShellScripts/macOS/mozilla_js_arm64.patch') }}
+      - name: Build Mozilla static library
+        if: steps.mozilla-js-cache.outputs.cache-hit != 'true'
+        run: |
+          ShellScripts/macOS/build_mozilla_js.sh
+      - name: Build Oolite with SDL_GPU
+        run: |
+          ./mk.sh build dev --setup-flags="-Drenderer=sdl_gpu" --github-repository="$GITHUB_REPOSITORY"
 
   release:
     needs: [build-appimage, build-flatpak, build-windows, build-macos, build-github-pages]
