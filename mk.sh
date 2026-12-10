@@ -183,11 +183,13 @@ execute_target() {  # Target Execution Logic
             validate_build_type "$build_type"
             if [[ "$build_type" == "deployment" ]]; then
                 # Arguments passed individually (acts like an array)
-                meson_setup "deployment" "-Doptimization=3" "-Db_lto=true" "-Dstrip_bin=true" "-Ddev_release=false"
+                # quickjs_poc: the JavaScript engine's unit tests, run by ./mk.sh test (not packaged)
+                meson_setup "deployment" "-Doptimization=3" "-Db_lto=true" "-Dstrip_bin=true" "-Ddev_release=false" "-Dquickjs_poc=true"
             elif [[ "$build_type" == "dev" ]]; then
-                meson_setup "dev"
+                # quickjs_poc: the JavaScript engine's unit tests, run by ./mk.sh test
+                meson_setup "dev" "-Dquickjs_poc=true"
             elif [[ "$build_type" == "debug" ]]; then
-                meson_setup "debug" "-Db_ndebug=false" "-Doo_debug=true" "-Doo_check_gl_heavy=true" "-Doo_localization_tools=true" "-Ddebug_graphviz=true"
+                meson_setup "debug" "-Db_ndebug=false" "-Doo_debug=true" "-Doo_check_gl_heavy=true" "-Doo_localization_tools=true" "-Ddebug_graphviz=true" "-Dquickjs_poc=true"
             fi
             ;;
         compile)
@@ -251,7 +253,7 @@ execute_target() {  # Target Execution Logic
                 echo "❌ Failed to source create_flatpak_fn.sh!" >&2
                 exit 1
             fi
-            if ! create_flatpak "$build_type" "$GITHUB_REPOSITORY" "${SETUP_FLAGS[*]-}"; then
+            if ! create_flatpak "$build_type" "$GITHUB_REPOSITORY"; then
                 echo "❌ Flatpak generation failed!" >&2
                 exit 1
             fi
