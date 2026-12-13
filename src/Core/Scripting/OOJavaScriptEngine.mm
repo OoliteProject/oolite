@@ -1658,11 +1658,17 @@ BOOL JSFunctionPredicate(Entity* entity, void* parameter)
 
 BOOL JSEntityIsJavaScriptVisiblePredicate(Entity* entity, void* parameter)
 {
+    OOJS_PROFILE_ENTER
+
     return OOJavaScriptEngineIsVisibleToScripts(entity);
+
+    OOJS_PROFILE_EXIT
 }
 
 BOOL JSEntityIsJavaScriptSearchablePredicate(Entity* entity, void* parameter)
 {
+    OOJS_PROFILE_ENTER
+
     if (!OOJavaScriptEngineIsVisibleToScripts(entity))
         return NO;
     if (OOJavaScriptEngineIsShip(entity)) {
