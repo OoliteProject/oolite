@@ -115,15 +115,15 @@ static const JSCFunctionListEntry sVectorProperties[] = {
     JS_CGETSET_MAGIC_DEF2("z", VectorGetProperty, VectorSetProperty,
                           OOJSPropertyMagic(VectorProperty::kZ),
                           OOJS_PROP_READWRITE_CB),
-    // v[0] to v[2]: SpiderMonkey passed numeric ids to the class property
-    // hooks, whose ids for x, y, z are 0 to 2, and OXPs rely on it. Not
-    // enumerable, as they were not then.
-    JS_CGETSET_MAGIC_DEF2("0", VectorGetProperty, VectorSetProperty, kVector_x,
-                          0),
-    JS_CGETSET_MAGIC_DEF2("1", VectorGetProperty, VectorSetProperty, kVector_y,
-                          0),
-    JS_CGETSET_MAGIC_DEF2("2", VectorGetProperty, VectorSetProperty, kVector_z,
-                          0),
+    // v[0], v[1], v[2]: under SpiderMonkey a numeric id reached the class's
+    // property hook, whose ids x, y, z are 0, 1, 2, and expansions read and
+    // write vectors that way. Not enumerated, as they were not then.
+    JS_CGETSET_MAGIC_DEF2("0", VectorGetProperty, VectorSetProperty,
+                          OOJSPropertyMagic(VectorProperty::kX), 0),
+    JS_CGETSET_MAGIC_DEF2("1", VectorGetProperty, VectorSetProperty,
+                          OOJSPropertyMagic(VectorProperty::kY), 0),
+    JS_CGETSET_MAGIC_DEF2("2", VectorGetProperty, VectorSetProperty,
+                          OOJSPropertyMagic(VectorProperty::kZ), 0),
 };
 
 static const JSCFunctionListEntry sVectorMethods[] = {
@@ -184,6 +184,8 @@ JSValue JSVectorWithVector(JSContext* context, Vector vector) {
 }
 
 bool VectorToJSValue(JSContext* context, Vector vector, JSValue* outValue) {
+  OOJS_PROFILE_ENTER
+
   return HPVectorToJSValue(context, vectorToHPVector(vector), outValue);
 
   OOJS_PROFILE_EXIT

@@ -1318,6 +1318,8 @@ std::string OOJSValue::description() const {
 
 std::optional<std::string> OOStringFromJSValueEvenIfNull(JSContext* context,
                                                          JSValueConst value) {
+  OOJS_PROFILE_ENTER
+
   size_t length;
   const char* chars = JS_ToCStringLen(
       context, &length, value);  // Calls the value's toString method if needed.
@@ -1335,6 +1337,8 @@ std::optional<std::string> OOStringFromJSValueEvenIfNull(JSContext* context,
 
 std::optional<std::string> OOStringFromJSValue(JSContext* context,
                                                JSValueConst value) {
+  OOJS_PROFILE_ENTER
+
   if (EXPECT(!JS_IsNull(value) && !JS_IsUndefined(value))) {
     return OOStringFromJSValueEvenIfNull(context, value);
   }
@@ -1753,9 +1757,13 @@ oo::PList OOJSDictionaryFromJSValue(JSContext* context, JSValueConst value) {
     return oo::PList();
   }
   return OOJSDictionaryFromJSObject(context, value);
+
+  OOJS_PROFILE_EXIT
 }
 
 oo::PList OOJSDictionaryFromJSObject(JSContext* context, JSValueConst object) {
+  OOJS_PROFILE_ENTER
+
   JSPropertyEnum* properties = nullptr;
   uint32_t i, count;
   oo::PList::Dict result;
@@ -1847,6 +1855,8 @@ JSClassID gOOJSObjectClassID, gOOJSStringClassID, gOOJSArrayClassID,
     gOOJSNumberClassID, gOOJSBooleanClassID;
 
 oo::PList OOJSPListFromJSValue(JSContext* context, JSValueConst value) {
+  OOJS_PROFILE_ENTER
+
   if (JS_IsNull(value) || JS_IsUndefined(value)) return oo::PList();
 
   int32_t intValue;
@@ -1891,6 +1901,8 @@ static oo::PList JSBooleanConverter(JSContext* context, JSValueConst object);
 static oo::PList JSObjectConverter(JSContext* context, JSValueConst object);
 
 oo::PList OOJSPListFromJSObject(JSContext* context, JSValueConst object) {
+  OOJS_PROFILE_ENTER
+
   if (!JS_IsObject(object)) return oo::PList();
 
   JSClassID classID = JS_GetClassID(object);
