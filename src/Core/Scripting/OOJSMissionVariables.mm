@@ -144,6 +144,8 @@ static JSValue ValueForMissionVariable(JSContext* context, const std::string& ke
 
 static int MissionVariablesGetOwnProperty(JSContext* context, JSPropertyDescriptor* desc, JSValueConst object, JSAtom propID)
 {
+    OOJS_PROFILE_ENTER
+
     try {
         std::optional<std::string> key = KeyForPropertyName(NameForPropertyID(context, propID));
         if (!key.has_value())
@@ -172,6 +174,8 @@ static int MissionVariablesGetOwnProperty(JSContext* context, JSPropertyDescript
 
 static int MissionVariablesGetOwnPropertyNames(JSContext* context, JSPropertyEnum** outTable, uint32_t* outCount, JSValueConst object)
 {
+    OOJS_PROFILE_ENTER
+
     try {
         // A copy of the keys, which is good since the enumerating code might mutate. In key order
         // (-allKeys gave them in hash order).
@@ -219,6 +223,8 @@ static int MissionVariablesGetOwnPropertyNames(JSContext* context, JSPropertyEnu
 
 static int MissionVariablesDeleteProperty(JSContext* context, JSValueConst object, JSAtom propID)
 {
+    OOJS_PROFILE_ENTER
+
     try {
         PlayerEntity* player = OOPlayerForScripting();
 
@@ -296,6 +302,8 @@ static bool SetMissionVariable(JSContext* context, JSAtom propID, JSValueConst v
 
 static int MissionVariablesSetProperty(JSContext* context, JSValueConst object, JSAtom propID, JSValueConst value, JSValueConst receiver, int flags)
 {
+    OOJS_PROFILE_ENTER
+
     try {
         return SetMissionVariable(context, propID, value) ? true : -1;
     } catch (...) {

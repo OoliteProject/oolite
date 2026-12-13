@@ -77,6 +77,23 @@ static double sProfilerTotalNativeTime;
 static double sProfilerEntryTimeLimit;
 static OOHighResTimeValue sProfilerStartTime;
 
+#if OOJS_QUICKJS_CALL_HOOK
+static double sProfilerTotalJavaScriptTime;
+
+/*	Profile entries for JavaScript functions are keyed by the function's
+        bytecode. A reference to a function using each bytecode is held until
+        profiling ends, so the bytecode can't be freed and its address reused
+        for another function.
+*/
+static JSValue* sProfiledFunctions;
+static NSUInteger sProfiledFunctionCount;
+static NSUInteger sProfiledFunctionCapacity;
+
+namespace {
+static void FunctionCallHook(JSContext* context, JSValueConst function, const void* code, JSValueConst thisObj, int argc, JSValueConst* argv, bool entering, void* opaque);
+} // namespace
+#endif
+
 void OOJSBeginProfiling(bool trace)
 {
     assert(sProfiling == false);
@@ -120,6 +137,11 @@ OOTimeProfile* OOJSEndProfiling(void)
 
     result->setTotalTime(OOHighResTimeDeltaInSeconds(sProfilerStartTime, now));
     result->setNativeTime(sProfilerTotalNativeTime);
+#if OOJS_QUICKJS_CALL_HOOK
+    result->setJavaScriptTime(sProfilerTotalJavaScriptTime);
+#else
+    result->setJavaScriptTime(result->totalTime() - sProfilerTotalNativeTime);
+#endif
     result->setProfilerOverhead(sProfilerOverhead);
 
     double currentTimeLimit = OOJSGetTimeLimiterLimit();
@@ -139,6 +161,16 @@ OOTimeProfile* OOJSEndProfiling(void)
     }
 
     // Clean up (the table held the entries' references).
+#if OOJS_QUICKJS_CALL_HOOK
+    JSContext* context = OOJSAcquireContext();
+    JS_SetFunctionCallHook(JS_GetRuntime(context), NULL, NULL);
+    for (NSUInteger i = 0; i < sProfiledFunctionCount; i++) {
+        JS_FreeValue(context, sProfiledFunctions[i]);
+    }
+    sProfiledFunctionCount = 0;
+    OOJSRelinquishContext(context);
+#endif
+
     delete sProfileInfo;
     sProfileInfo = NULL;
     OODisposeHighResTime(sProfilerStartTime);
@@ -156,7 +188,6 @@ bool OOJSIsProfiling(void)
 
 namespace {
 static void UpdateProfileForFrame(OOHighResTimeValue now, OOJSProfileStackFrame* frame);
-} // namespace
 
 #if OOJS_QUICKJS_CALL_HOOK
 static void CleanUpJSFrame(OOJSProfileStackFrame* frame)
@@ -175,16 +206,16 @@ static void HoldProfiledFunction(JSContext* context, JSValueConst function)
     sProfiledFunctions[sProfiledFunctionCount++] = JS_DupValue(context, function);
 }
 
-static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv, OOTimeProfileEntry* profileEntry)
+static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv, cxx::OOTimeProfileEntry* profileEntry)
 {
-    std::string name = [profileEntry cxx_function].value_or("(null)") + "(";
+    std::string name = profileEntry->function().value_or("(null)") + "(";
 
     // Temporarily disable profiling as we'll call out to profiled functions to get value descriptions.
-    sProfiling = NO;
+    sProfiling = false;
 
     bool first = true;
     if (!JS_IsUndefined(thisObj)) {
-        name += "this: " + cxx_OOJSDescribeValue(context, thisObj, YES);
+        name += "this: " + cxx_OOJSDescribeValue(context, thisObj, true);
         first = false;
     }
     for (int i = 0; i < argc; i++) {
@@ -192,10 +223,10 @@ static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int a
             name += ", ";
         else
             first = false;
-        name += cxx_OOJSDescribeValue(context, argv[i], YES);
+        name += cxx_OOJSDescribeValue(context, argv[i], true);
     }
 
-    sProfiling = YES;
+    sProfiling = true;
 
     name += ")";
     OO_LOG("script.javaScript.trace.JS", ">> {} [JS]", name);
@@ -208,45 +239,44 @@ static void FunctionCallHook(JSContext* context, JSValueConst function, const vo
         return;
 
     OOHighResTimeValue start = OOGetHighResTime();
-    BOOL startOwnedByFrame = NO;
+    bool startOwnedByFrame = false;
 
-    NSAutoreleasePool* pool = [NSAutoreleasePool new];
+    @autoreleasepool {
+        if (entering) {
+            // Create profile entry up front so we can shove the JS function in it.
+            cxx::OOTimeProfileEntry* entry = ProfileEntryForKey(code);
+            if (entry == nullptr) {
+                const oo::Ref<cxx::OOTimeProfileEntry> made = oo::makeRef<cxx::OOTimeProfileEntry>(function, context);
+                (*sProfileInfo)[code] = made; // the table's reference
+                entry = made.get();
+                HoldProfiledFunction(context, function);
+            }
 
-    if (entering) {
-        // Create profile entry up front so we can shove the JS function in it.
-        OOTimeProfileEntry* entry = ProfileEntryForKey(code);
-        if (entry == nil) {
-            entry = [[OOTimeProfileEntry alloc] initWithJSFunction:function context:context];
-            (*sProfileInfo)[code] = entry; // the table's reference
-            HoldProfiledFunction(context, function);
+            if (EXPECT_NOT(sTracing)) {
+                // We use EXPECT_NOT here because profiles are time-critical and traces are not.
+                TraceEnterJSFunction(context, thisObj, argc, argv, entry);
+            }
+
+            // Make a stack frame on the heap.
+            OOJSProfileStackFrame* frame = (OOJSProfileStackFrame*)malloc(sizeof(OOJSProfileStackFrame));
+            assert(frame != NULL);
+
+            *frame = (OOJSProfileStackFrame) {
+                .back = sProfileStack,
+                .key = code,
+                .startTime = start,
+                .subTime = 0.0,
+                .total = &sProfilerTotalJavaScriptTime,
+                .cleanup = CleanUpJSFrame
+            };
+
+            sProfileStack = frame;
+            startOwnedByFrame = true;
+        } else if (sProfileStack != NULL && sProfileStack->cleanup == CleanUpJSFrame && sProfileStack->key == code) {
+            // Exiting. A frame entered before profiling started is not on the profile stack.
+            UpdateProfileForFrame(start, sProfileStack);
         }
-
-        if (EXPECT_NOT(sTracing)) {
-            // We use EXPECT_NOT here because profiles are time-critical and traces are not.
-            TraceEnterJSFunction(context, thisObj, argc, argv, entry);
-        }
-
-        // Make a stack frame on the heap.
-        OOJSProfileStackFrame* frame = (OOJSProfileStackFrame*)malloc(sizeof(OOJSProfileStackFrame));
-        assert(frame != NULL);
-
-        *frame = (OOJSProfileStackFrame) {
-            .back = sProfileStack,
-            .key = code,
-            .startTime = start,
-            .subTime = 0.0,
-            .total = &sProfilerTotalJavaScriptTime,
-            .cleanup = CleanUpJSFrame
-        };
-
-        sProfileStack = frame;
-        startOwnedByFrame = YES;
-    } else if (sProfileStack != NULL && sProfileStack->cleanup == CleanUpJSFrame && sProfileStack->key == code) {
-        // Exiting. A frame entered before profiling started is not on the profile stack.
-        UpdateProfileForFrame(start, sProfileStack);
     }
-
-    [pool release];
 
     OOHighResTimeValue end = OOGetHighResTime();
     double currentOverhead = OOHighResTimeDeltaInSeconds(start, end);
@@ -257,6 +287,7 @@ static void FunctionCallHook(JSContext* context, JSValueConst function, const vo
     OODisposeHighResTime(end);
 }
 #endif
+} // namespace
 
 void OOJSProfileEnter(OOJSProfileStackFrame* frame, const char* function)
 {
@@ -397,7 +428,7 @@ double OOTimeProfile::javaScriptTime()
     return _javaScriptTime;
 }
 
-- (void)setJavaScriptTime:(double)value
+void OOTimeProfile::setJavaScriptTime(double value)
 {
     _javaScriptTime = value;
 }
@@ -482,6 +513,40 @@ OOTimeProfileEntry::OOTimeProfileEntry(const char* name)
     }
 }
 
+#if OOJS_QUICKJS_CALL_HOOK
+OOTimeProfileEntry::OOTimeProfileEntry(JSValueConst function, JSContext* context)
+    : OOTimeProfileEntry(static_cast<const char*>(nullptr))
+{
+    // Temporarily disable profiling so we don't profile the profiler while it's profiling the profilee.
+    sProfiling = false;
+    _isJavaScriptFrame = true;
+
+    JSAtom nameAtom, fileAtom;
+    int line;
+    std::string funcName;
+    std::optional<std::string> location;
+    if (JS_GetFunctionInfo(context, function, &nameAtom, &fileAtom, &line)) {
+        if (nameAtom != JS_ATOM_NULL) {
+            funcName = cxx_OOStringFromJSID(nameAtom).value_or("");
+            JS_FreeAtom(context, nameAtom);
+        }
+        if (fileAtom != JS_ATOM_NULL) {
+            location = oo::str::format("%s:%i", cxx_OOStringFromJSID(fileAtom).value_or("").c_str(), line);
+            JS_FreeAtom(context, fileAtom);
+        }
+    }
+    if (funcName.empty())
+        funcName = "<anonymous>";
+
+    if (location.has_value()) {
+        _function = oo::str::format("(%s) %s", location->c_str(), funcName.c_str());
+    } else
+        _function = funcName;
+
+    sProfiling = true;
+}
+#endif
+
 
 void OOTimeProfileEntry::addSampleWithTotalTime(OOTimeDelta totalTime, OOTimeDelta selfTime)
 {
@@ -561,7 +626,7 @@ double OOTimeProfileEntry::selfTimeMax()
 
 bool OOTimeProfileEntry::isJavaScriptFrame()
 {
-    return false;
+    return _isJavaScriptFrame;
 }
 
 OOComparisonResult OOTimeProfileEntry::compareByTotalTime(OOTimeProfileEntry* other)

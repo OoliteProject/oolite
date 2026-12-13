@@ -128,6 +128,7 @@ public:
     // Set by OOJSEndProfiling() (the old private category).
     void setTotalTime(double value);
     void setNativeTime(double value);
+    void setJavaScriptTime(double value);
     void setProfilerOverhead(double value);
     void setExtensionTime(double value);
     void setProfileEntries(const std::vector<oo::Ref<OOTimeProfileEntry>>& value);
@@ -138,6 +139,7 @@ private:
     double _totalTime = { };
     double _nativeTime = { };
     double _extensionTime = { };
+    double _javaScriptTime = { };
     double _profilerOverhead = { };
 
     std::vector<oo::Ref<OOTimeProfileEntry>> _profileEntries;
@@ -147,6 +149,9 @@ class OOTimeProfileEntry : public oo::RefCounted {
 public:
     // The profiler's (the old private category): only while profiling.
     explicit OOTimeProfileEntry(const char* name);
+#if OOJS_QUICKJS_CALL_HOOK
+    OOTimeProfileEntry(JSValueConst function, JSContext* context);
+#endif
 
     void addSampleWithTotalTime(OOTimeDelta totalTime, OOTimeDelta selfTime);
 
@@ -179,6 +184,7 @@ private:
     double _selfTimeSum = { };
     double _totalTimeMax = { };
     double _selfTimeMax = { };
+    bool _isJavaScriptFrame = false;
 };
 
 } // namespace cxx
