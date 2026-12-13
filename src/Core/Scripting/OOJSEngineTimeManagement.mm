@@ -72,7 +72,7 @@ static JSValue* sProfiledFunctions;
 static NSUInteger sProfiledFunctionCount;
 static NSUInteger sProfiledFunctionCapacity;
 
-static void FunctionCallHook(JSContext* context, JSValueConst function, const void* code, JSValueConst this, int argc, JSValueConst* argv, bool entering, void* opaque);
+static void FunctionCallHook(JSContext* context, JSValueConst function, const void* code, JSValueConst thisObj, int argc, JSValueConst* argv, bool entering, void* opaque);
 #endif
 
 @interface OOTimeProfile (Private)
@@ -199,13 +199,13 @@ static void HoldProfiledFunction(JSContext* context, JSValueConst function)
 {
     if (sProfiledFunctionCount == sProfiledFunctionCapacity) {
         sProfiledFunctionCapacity = sProfiledFunctionCapacity ? sProfiledFunctionCapacity * 2 : 64;
-        sProfiledFunctions = realloc(sProfiledFunctions, sProfiledFunctionCapacity * sizeof *sProfiledFunctions);
+        sProfiledFunctions = (JSValue*)realloc(sProfiledFunctions, sProfiledFunctionCapacity * sizeof *sProfiledFunctions);
         assert(sProfiledFunctions != NULL);
     }
     sProfiledFunctions[sProfiledFunctionCount++] = JS_DupValue(context, function);
 }
 
-static void TraceEnterJSFunction(JSContext* context, JSValueConst this, int argc, JSValueConst* argv, OOTimeProfileEntry* profileEntry)
+static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv, OOTimeProfileEntry* profileEntry)
 {
     NSMutableString* name = [NSMutableString stringWithFormat:@"%@(", [profileEntry function]];
 
@@ -213,8 +213,8 @@ static void TraceEnterJSFunction(JSContext* context, JSValueConst this, int argc
     sProfiling = NO;
 
     BOOL first = YES;
-    if (!JS_IsUndefined(this)) {
-        [name appendFormat:@"this: %@", OOJSDescribeValue(context, this, YES)];
+    if (!JS_IsUndefined(thisObj)) {
+        [name appendFormat:@"this: %@", OOJSDescribeValue(context, thisObj, YES)];
         first = NO;
     }
     for (int i = 0; i < argc; i++) {
@@ -232,7 +232,7 @@ static void TraceEnterJSFunction(JSContext* context, JSValueConst this, int argc
     OOLogIndent();
 }
 
-static void FunctionCallHook(JSContext* context, JSValueConst function, const void* code, JSValueConst this, int argc, JSValueConst* argv, bool entering, void* opaque)
+static void FunctionCallHook(JSContext* context, JSValueConst function, const void* code, JSValueConst thisObj, int argc, JSValueConst* argv, bool entering, void* opaque)
 {
     if (EXPECT(!sProfiling))
         return;
@@ -244,7 +244,7 @@ static void FunctionCallHook(JSContext* context, JSValueConst function, const vo
 
     if (entering) {
         // Create profile entry up front so we can shove the JS function in it.
-        OOTimeProfileEntry* entry = NSMapGet(sProfileInfo, code);
+        OOTimeProfileEntry* entry = (OOTimeProfileEntry*)NSMapGet(sProfileInfo, code);
         if (entry == nil) {
             entry = [[OOTimeProfileEntry alloc] initWithJSFunction:function context:context];
             NSMapInsertKnownAbsent(sProfileInfo, code, entry);
@@ -254,11 +254,11 @@ static void FunctionCallHook(JSContext* context, JSValueConst function, const vo
 
         if (EXPECT_NOT(sTracing)) {
             // We use EXPECT_NOT here because profiles are time-critical and traces are not.
-            TraceEnterJSFunction(context, this, argc, argv, entry);
+            TraceEnterJSFunction(context, thisObj, argc, argv, entry);
         }
 
         // Make a stack frame on the heap.
-        OOJSProfileStackFrame* frame = malloc(sizeof(OOJSProfileStackFrame));
+        OOJSProfileStackFrame* frame = (OOJSProfileStackFrame*)malloc(sizeof(OOJSProfileStackFrame));
         assert(frame != NULL);
 
         *frame = (OOJSProfileStackFrame) {
