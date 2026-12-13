@@ -206,7 +206,7 @@ static void HoldProfiledFunction(JSContext* context, JSValueConst function)
     sProfiledFunctions[sProfiledFunctionCount++] = JS_DupValue(context, function);
 }
 
-static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv, cxx::OOTimeProfileEntry* profileEntry)
+static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv, OOTimeProfileEntry* profileEntry)
 {
     std::string name = profileEntry->function().value_or("(null)") + "(";
 
@@ -244,9 +244,9 @@ static void FunctionCallHook(JSContext* context, JSValueConst function, const vo
     @autoreleasepool {
         if (entering) {
             // Create profile entry up front so we can shove the JS function in it.
-            cxx::OOTimeProfileEntry* entry = ProfileEntryForKey(code);
+            OOTimeProfileEntry* entry = ProfileEntryForKey(code);
             if (entry == nullptr) {
-                const oo::Ref<cxx::OOTimeProfileEntry> made = oo::makeRef<cxx::OOTimeProfileEntry>(function, context);
+                const oo::Ref<OOTimeProfileEntry> made = oo::makeRef<OOTimeProfileEntry>(function, context);
                 (*sProfileInfo)[code] = made; // the table's reference
                 entry = made.get();
                 HoldProfiledFunction(context, function);
