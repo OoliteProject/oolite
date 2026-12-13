@@ -721,8 +721,6 @@ static bool RunScriptWithName(JSContext* context,
                               const std::optional<std::string>& path,
                               JSValueConst object,
                               std::optional<std::string>* outErrorMessage) {
-  std::optional<std::string> utf8Contents;
-
   OOCParameterAssert(outErrorMessage != nullptr);
   outErrorMessage->reset();
 
@@ -752,7 +750,7 @@ static bool RunScriptWithName(JSContext* context,
   if (JS_IsException(function)) {
     result = function;
   } else {
-    result = JS_Call(context, function, object, 0, NULL);
+    result = JS_Call(context, function, object, 0, nullptr);
     JS_FreeValue(context, function);
   }
   OOJSStopTimeLimiter();
@@ -844,26 +842,7 @@ static JSValue CompileScriptWithName(
 #endif
   }
 
-  OOJSStartTimeLimiterWithTimeLimit(kOOJSLongTimeLimit);
-  JSValue result;
-  JSValue function =
-      JS_EvalFunction(context, compiled);  // Takes ownership of compiled.
-  if (JS_IsException(function)) {
-    result = function;
-  } else {
-    result = JS_Call(context, function, object, 0, nullptr);
-    JS_FreeValue(context, function);
-  }
-  OOJSStopTimeLimiter();
-
-  if (JS_IsException(result)) {
-    OOJSReportPendingException(context);
-    *outErrorMessage = "could not run script";
-    return false;
-  }
-
-  JS_FreeValue(context, result);
-  return true;
+  return compiled;
 }
 
 #if OO_CACHE_JS_SCRIPTS

@@ -177,6 +177,8 @@ JSValue JSVectorWithVector(JSContext* context, Vector vector) {
 }
 
 bool VectorToJSValue(JSContext* context, Vector vector, JSValue* outValue) {
+  OOJS_PROFILE_ENTER
+
   assert(outValue != nullptr);
 
   return HPVectorToJSValue(context, vectorToHPVector(vector), outValue);

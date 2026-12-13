@@ -112,7 +112,7 @@ void OOJSBeginProfiling(bool trace) {
   sProfilerTotalJavaScriptTime = 0.0;
   sProfiledFunctionCount = 0;
   JSContext* context = OOJSAcquireContext();
-  JS_SetFunctionCallHook(JS_GetRuntime(context), FunctionCallHook, NULL);
+  JS_SetFunctionCallHook(JS_GetRuntime(context), FunctionCallHook, nullptr);
   OOJSRelinquishContext(context);
 #endif
 
@@ -168,7 +168,7 @@ oo::Ref<OOTimeProfile> OOJSEndProfiling() {
   // Clean up (the table held the entries' references).
 #if OOJS_QUICKJS_CALL_HOOK
   JSContext* context = OOJSAcquireContext();
-  JS_SetFunctionCallHook(JS_GetRuntime(context), NULL, NULL);
+  JS_SetFunctionCallHook(JS_GetRuntime(context), nullptr, nullptr);
   for (NSUInteger i = 0; i < sProfiledFunctionCount; i++) {
     JS_FreeValue(context, sProfiledFunctions[i]);
   }
@@ -205,7 +205,7 @@ static void HoldProfiledFunction(JSContext* context, JSValueConst function) {
     sProfiledFunctions =
         (JSValue*)realloc(sProfiledFunctions, sProfiledFunctionCapacity *
                                                   sizeof *sProfiledFunctions);
-    assert(sProfiledFunctions != NULL);
+    assert(sProfiledFunctions != nullptr);
   }
   sProfiledFunctions[sProfiledFunctionCount++] = JS_DupValue(context, function);
 }
@@ -268,7 +268,7 @@ static void FunctionCallHook(JSContext* context, JSValueConst function,
       // Make a stack frame on the heap.
       OOJSProfileStackFrame* frame =
           (OOJSProfileStackFrame*)malloc(sizeof(OOJSProfileStackFrame));
-      assert(frame != NULL);
+      assert(frame != nullptr);
 
       *frame = (OOJSProfileStackFrame){.back = sProfileStack,
                                        .key = code,
@@ -279,7 +279,7 @@ static void FunctionCallHook(JSContext* context, JSValueConst function,
 
       sProfileStack = frame;
       startOwnedByFrame = true;
-    } else if (sProfileStack != NULL &&
+    } else if (sProfileStack != nullptr &&
                sProfileStack->cleanup == CleanUpJSFrame &&
                sProfileStack->key == code) {
       // Exiting. A frame entered before profiling started is not on the profile
@@ -371,7 +371,7 @@ static void UpdateProfileForFrame(OOHighResTimeValue now,
   *(frame->total) += selfTime;
   if (sProfileStack != nullptr) sProfileStack->subTime += time;
 
-  if (frame->cleanup != NULL) frame->cleanup(frame);
+  if (frame->cleanup != nullptr) frame->cleanup(frame);
 
   if (EXPECT_NOT(sTracing)) oo::log::outdent();
 }

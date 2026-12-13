@@ -1750,6 +1750,8 @@ oo::PList OOJSDictionaryFromJSValue(JSContext* context, JSValueConst value) {
 
 oo::PList cxx_OOJSDictionaryFromJSObject(JSContext* context,
                                          JSValueConst object) {
+  OOJS_PROFILE_ENTER
+
   JSPropertyEnum* properties = nullptr;
   uint32_t i, count;
   oo::PList::Dict result;
@@ -1787,6 +1789,8 @@ oo::PList cxx_OOJSDictionaryFromJSObject(JSContext* context,
 
 oo::PList OOJSDictionaryFromStringTable(JSContext* context,
                                         JSValueConst tableValue) {
+  OOJS_PROFILE_ENTER
+
   JSPropertyEnum* properties = nullptr;
   uint32_t i, count;
   oo::PList::Dict result;
