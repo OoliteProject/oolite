@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run Oolite's test tiers from this directory, inside a private virtualenv.
 #
-#     tests/run.sh unit        meson suites: oofnd, core, headers (needs ./mk.sh build dev)
+#     tests/run.sh unit        meson suites: oofnd, core, headers (needs ./mk.sh build debug)
 #     tests/run.sh component   Gherkin scenarios over the debug console
 #     tests/run.sh gui         PyAutoGUI tier (real window; do not touch the mouse)
 #     tests/run.sh smoke       launch_snapshot.py via mk.sh
