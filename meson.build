@@ -94,11 +94,11 @@ endif
 # non-LTO build directory (meson setup with -Ddeployment_unit_tests=true): OOCAssert compiled out
 # under NDEBUG, and with it PlayerEntity's -deferredInit ship set-up, passes every test-flavour
 # suite and breaks the shipped game.
-if (not get_option('deployment_release') or get_option('deployment_unit_tests')) and host_machine.system() == 'windows'
+if (get_option('dev_release') or get_option('deployment_unit_tests')) and host_machine.system() == 'windows'
     # Unit tests that need no game build (meson test --suite oofnd).
     subdir('tests/unit/oofnd')
 endif
-if not get_option('deployment_release') and host_machine.system() == 'windows'
+if get_option('dev_release') and host_machine.system() == 'windows'
     # Game-side unit tests of gnustep-base shims (meson test --suite game-unit).
     subdir('tests/unit/game')
 endif

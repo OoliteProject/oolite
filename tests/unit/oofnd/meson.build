@@ -98,7 +98,7 @@ oofnd_objc_tests = [
 foreach t : oofnd_objc_tests
     # test_objc_assert refuses NDEBUG by design (#error); test_objc_assert_ndebug is its NDEBUG twin
     # and is built in every flavour.
-    if t == 'test_objc_assert' and get_option('deployment_release')
+    if t == 'test_objc_assert' and get_option('b_ndebug') != 'false'
         continue
     endif
     exe = executable(
