@@ -103,7 +103,7 @@ if host_machine.system() == 'windows'
     add_test_setup('default', env: test_env, is_default: true)
 endif
 
-if (not get_option('deployment_release') or get_option('deployment_unit_tests')) and host_machine.system() == 'windows'
+if (get_option('dev_release') or get_option('deployment_unit_tests')) and host_machine.system() == 'windows'
     # Unit tests that need no game build (meson test --suite oofnd).
     subdir('tests/unit/oofnd')
 endif
