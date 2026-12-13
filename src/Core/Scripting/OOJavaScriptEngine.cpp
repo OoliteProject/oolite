@@ -1532,7 +1532,11 @@ JSValue OOJSUnconstructableConstruct(JSContext* context, JSValueConst thisObj, i
 // as -oo_clearJSSelf: was sent), releases the slot's retain and empties the slot.
 void OOJSObjectWrapperFinalize(JSRuntime* runtime, JSValueConst thisObj)
 {
+    OOJS_PROFILE_ENTER
+
     OOJSCxxObjectWrapperFinalize(runtime, thisObj);
+
+    OOJS_PROFILE_EXIT
 }
 
 // Only an Objective-C object found through the class's converter described itself (its

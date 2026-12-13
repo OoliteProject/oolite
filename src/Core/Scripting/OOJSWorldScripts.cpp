@@ -76,6 +76,8 @@ static std::optional<std::string> ScriptNameForPropertyID(JSContext* context, JS
 
 static int WorldScriptsGetOwnProperty(JSContext* context, JSPropertyDescriptor* desc, JSValueConst object, JSAtom propID)
 {
+    OOJS_PROFILE_ENTER
+
     try {
         PlayerEntity* player = OOPlayerForScripting();
         std::optional<std::string> scriptName;
