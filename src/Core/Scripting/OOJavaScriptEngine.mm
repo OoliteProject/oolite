@@ -1959,6 +1959,8 @@ oo::PList cxx_OOJSPListFromJSObject(JSContext* context, JSValueConst object)
 
     // The engine's own converters build the PList; a private-object converter gives an Object node.
     return converter(context, object);
+
+    OOJS_PROFILE_EXIT
 }
 
 id OOJSNativeObjectFromJSObject(JSContext* context, JSValueConst object)
