@@ -21,7 +21,7 @@ endif
 if host_machine.system() == 'windows'
     meson.override_dependency('threads', declare_dependency(compile_args: ['-pthread']))
 endif
-oolite_dependencies += dependency(
+quickjs_dep = dependency(
     'quickjs-ng',
     version: '>=0.17.0',
     # No LTO for QuickJS: with clang on Windows (MSYS2), the static library's

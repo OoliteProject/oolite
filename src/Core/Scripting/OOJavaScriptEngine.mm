@@ -1674,6 +1674,8 @@ oo::PList OOJSDictionaryFromJSValue(JSContext* context, JSValueConst value)
         return oo::PList();
     }
     return cxx_OOJSDictionaryFromJSObject(context, value);
+
+    OOJS_PROFILE_EXIT
 }
 
 /*	An integer-like property name, which SpiderMonkey had as an int jsid: the test of the
@@ -1740,6 +1742,8 @@ oo::PList cxx_OOJSDictionaryFromJSObject(JSContext* context, JSValueConst object
     if (hasIntegerKey)
         return oo::PList();
     return oo::PList(std::move(result));
+
+    OOJS_PROFILE_EXIT
 }
 
 oo::PList OOJSDictionaryFromStringTable(JSContext* context, JSValueConst tableValue)
@@ -1786,6 +1790,8 @@ oo::PList OOJSDictionaryFromStringTable(JSContext* context, JSValueConst tableVa
     JS_FreePropertyEnum(context, properties, count);
     JS_FreeValue(context, tableObject);
     return oo::PList(std::move(result));
+
+    OOJS_PROFILE_EXIT
 }
 
 // Indexed by class ID; process lifetime.

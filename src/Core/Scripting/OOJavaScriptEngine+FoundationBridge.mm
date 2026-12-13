@@ -364,6 +364,8 @@ static id KeyForAtom(JSContext* context, JSAtom atom)
 
 NSDictionary* OOJSDictionaryFromJSObject(JSContext* context, JSValueConst object)
 {
+    OOJS_PROFILE_ENTER
+
     JSPropertyEnum* properties = NULL;
     uint32_t i, count;
 
@@ -392,4 +394,6 @@ NSDictionary* OOJSDictionaryFromJSObject(JSContext* context, JSValueConst object
 
     JS_FreePropertyEnum(context, properties, count);
     return result;
+
+    OOJS_PROFILE_EXIT
 }

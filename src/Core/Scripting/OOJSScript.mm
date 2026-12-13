@@ -653,10 +653,53 @@ void OOJSScriptDestroyCompiledScripts(JSContext* context)
 */
 static BOOL RunScriptWithName(JSContext* context, const std::optional<std::string>& path, JSValueConst object, std::optional<std::string>* outErrorMessage)
 {
-    std::optional<std::string> utf8Contents;
-
     OOCParameterAssert(outErrorMessage != NULL);
     outErrorMessage->reset();
+
+    JSValue compiled = JS_UNDEFINED;
+    bool reused = false;
+    if (sCompiledScripts != nullptr && path.has_value()) {
+        auto held = sCompiledScripts->find(*path);
+        if (held != sCompiledScripts->end()) {
+            compiled = JS_DupValue(context, held->second);
+            reused = true;
+        }
+    }
+    if (!reused) {
+        compiled = CompileScriptWithName(context, path, outErrorMessage);
+        if (JS_IsException(compiled))
+            return NO;
+
+        if (sCompiledScripts == nullptr)
+            sCompiledScripts = new std::unordered_map<std::string, JSValue>;
+        (*sCompiledScripts)[*path] = JS_DupValue(context, compiled); // a compiled script has a path
+    }
+
+    OOJSStartTimeLimiterWithTimeLimit(kOOJSLongTimeLimit);
+    JSValue result;
+    JSValue function = JS_EvalFunction(context, compiled); // Takes ownership of compiled.
+    if (JS_IsException(function)) {
+        result = function;
+    } else {
+        result = JS_Call(context, function, object, 0, NULL);
+        JS_FreeValue(context, function);
+    }
+    OOJSStopTimeLimiter();
+
+    if (JS_IsException(result)) {
+        OOJSReportPendingException(context);
+        *outErrorMessage = "could not run script";
+        return NO;
+    }
+
+    JS_FreeValue(context, result);
+    return YES;
+}
+
+// Owned compiled script, or JS_EXCEPTION with *outErrorMessage set.
+static JSValue CompileScriptWithName(JSContext* context, const std::optional<std::string>& path, std::optional<std::string>* outErrorMessage)
+{
+    std::optional<std::string> utf8Contents;
 
     // decodeUnicodeText (it read through .oxz archives)
     if (path.has_value()) {
