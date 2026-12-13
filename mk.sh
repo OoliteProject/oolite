@@ -468,8 +468,8 @@ if [[ "$ACTION" == "tidy" ]]; then
         exit 1
     fi
     if [[ ! -f compile_commands.json ]]; then
-        echo "--> No compile database yet: building the test flavour first"
-        "$SCRIPT_DIR/mk.sh" build test
+        echo "--> No compile database yet: building the debug flavour first"
+        "$SCRIPT_DIR/mk.sh" build debug
     fi
     echo "--> Running $("$clang_tidy" --version | grep -m1 -i 'version')"
     tidy_extra_args=()
