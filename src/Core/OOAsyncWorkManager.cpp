@@ -34,6 +34,7 @@ SOFTWARE.
 // OOFoundation.h defines true/false as macros; the standard headers want the
 // keywords (oofnd/Data.hpp).
 #include <algorithm>
+#include <atomic>
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -116,6 +117,9 @@ class OOAsyncWorkManagerInternal : public OOAsyncWorkManager {
   // The work threads, owned here and joined by shutdown().
   std::vector<std::jthread> _workers;
 
+  // True once shutdown() has begun: no worker will run a task queued now.
+  bool stopped() const noexcept { return _stopped; }
+
   void queueResult(OOAsyncWorkTask* task);
 
   void noteTaskQueued(OOAsyncWorkTask* task);
@@ -128,6 +132,8 @@ class OOAsyncWorkManagerInternal : public OOAsyncWorkManager {
   std::vector<std::shared_ptr<OOAsyncWorkTask>> _pendingCompletableOperations =
       {};
   std::mutex _pendingOpsLock;
+
+  std::atomic<bool> _stopped = false;
 };
 
 class OOManualDispatchAsyncWorkManager : public OOAsyncWorkManagerInternal {
@@ -301,6 +307,7 @@ OOAsyncWorkManagerInternal::OOAsyncWorkManagerInternal() {
 }
 
 void OOAsyncWorkManagerInternal::shutdown() noexcept {
+  _stopped = true;  // addTask() refuses tasks from now on
   for (std::jthread& worker : _workers) worker.request_stop();
   // A waiting worker wakes on its stop request (condition_variable_any with a
   // stop token); a busy one finishes its task first.
@@ -338,6 +345,29 @@ void OOAsyncWorkManagerInternal::waitForTaskToComplete(OOAsyncWorkTask* task) {
   _pendingOpsLock.unlock();
 
   if (!exists) return;
+
+  if (stopped()) {
+    // shutdown() has joined the workers (it runs on the main thread, as this
+    // does), so the task will never reach one: complete what they finished,
+    // then run the task here if it was dropped from the queue.
+    std::shared_ptr<OOAsyncWorkTask> next;
+    for (;;) {
+      next = _readyQueue.tryDequeue();
+      if (next == nullptr) break;
+      _pendingOpsLock.lock();
+      PendingRemove(_pendingCompletableOperations, next.get());
+      _pendingOpsLock.unlock();
+      next->completeAsyncTask();
+      if (next.get() == task) return;
+    }
+    try {
+      task->performAsyncTask();
+    } catch (...) {
+      if (!oo::CurrentOOException()) throw;
+    }  // as a work thread does
+    task->completeAsyncTask();
+    return;
+  }
 
   std::shared_ptr<OOAsyncWorkTask> next;
   do {
@@ -382,7 +412,7 @@ OOManualDispatchAsyncWorkManager::OOManualDispatchAsyncWorkManager() {
 
 bool OOManualDispatchAsyncWorkManager::addTask(
     OOAsyncWorkTask* task, OOAsyncWorkPriority /*priority*/) {
-  if (EXPECT_NOT(task == nullptr)) return false;
+  if (EXPECT_NOT(task == nullptr) || stopped()) return false;
 
   noteTaskQueued(task);
 
@@ -435,7 +465,7 @@ OOOperationQueueAsyncWorkManager::OOOperationQueueAsyncWorkManager() {
 
 bool OOOperationQueueAsyncWorkManager::addTask(OOAsyncWorkTask* task,
                                                OOAsyncWorkPriority priority) {
-  if (EXPECT_NOT(task == nullptr)) return false;
+  if (EXPECT_NOT(task == nullptr) || stopped()) return false;
 
   unsigned index = oo::ToUnderlying(OOAsyncWorkPriority::kMedium);
   if (priority == OOAsyncWorkPriority::kLow)

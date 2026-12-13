@@ -89,8 +89,10 @@ class OOAsyncWorkManager : public oo::Object {
 
   /*	Stop the work threads: request stop, wake every worker and join them. A
      worker busy with a task finishes it first; tasks still queued are dropped
-     without running their completion. Idempotent. Called once, on the quit
-     path, because the manager itself is never destroyed.
+     without running their completion. Afterwards addTask() refuses tasks, and
+     waitForTaskToComplete() on a dropped task performs and completes it on the
+     calling thread. Idempotent. Called once, on the quit path, because the
+     manager itself is never destroyed.
   */
   virtual void shutdown() noexcept {}
 
