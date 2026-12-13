@@ -88,7 +88,7 @@ SOFTWARE.
     return _rolesAndProbabilities.size(); // as before: a Foundation dictionary hashes to its count
 }
 
-- (id)copyWithZone:(NSZone*)zone
+- (id)copyWithZone:(OOZone*)zone
 {
     // Note: since object is immutable, a copy is no different from the original.
     return [self retain];

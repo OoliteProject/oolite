@@ -178,6 +178,16 @@ OOTimeProfile* OOJSEndProfiling(void)
     }
 
     // Clean up.
+#if OOJS_QUICKJS_CALL_HOOK
+    JSContext* context = OOJSAcquireContext();
+    JS_SetFunctionCallHook(JS_GetRuntime(context), NULL, NULL);
+    for (NSUInteger i = 0; i < sProfiledFunctionCount; i++) {
+        JS_FreeValue(context, sProfiledFunctions[i]);
+    }
+    sProfiledFunctionCount = 0;
+    OOJSRelinquishContext(context);
+#endif
+
     for (const auto& keyAndEntry : *sProfileInfo)
         [keyAndEntry.second release];
     delete sProfileInfo;
@@ -253,11 +263,10 @@ static void FunctionCallHook(JSContext* context, JSValueConst function, const vo
 
     if (entering) {
         // Create profile entry up front so we can shove the JS function in it.
-        OOTimeProfileEntry* entry = (OOTimeProfileEntry*)NSMapGet(sProfileInfo, code);
+        OOTimeProfileEntry* entry = ProfileEntryForKey(code);
         if (entry == nil) {
             entry = [[OOTimeProfileEntry alloc] initWithJSFunction:function context:context];
-            NSMapInsertKnownAbsent(sProfileInfo, code, entry);
-            [entry release];
+            (*sProfileInfo)[code] = entry; // the table's reference
             HoldProfiledFunction(context, function);
         }
 
@@ -333,20 +342,19 @@ void OOJSProfileExit(OOJSProfileStackFrame* frame)
         return;
 
     OOHighResTimeValue now = OOGetHighResTime();
-    NSAutoreleasePool* pool = [NSAutoreleasePool new];
-    BOOL done = NO;
+    @autoreleasepool {
+        BOOL done = NO;
 
-    // Pop any frames above this one, as for a native that threw.
-    for (;;) {
-        assert(sProfileStack != NULL);
+        // Pop any frames above this one, as for a native that threw.
+        for (;;) {
+            assert(sProfileStack != NULL);
 
-        done = (sProfileStack == frame);
-        UpdateProfileForFrame(now, sProfileStack);
-        if (EXPECT(done))
-            break;
+            done = (sProfileStack == frame);
+            UpdateProfileForFrame(now, sProfileStack);
+            if (EXPECT(done))
+                break;
+        }
     }
-
-    [pool release];
 
     OODisposeHighResTime(frame->startTime);
 
@@ -525,6 +533,43 @@ static void UpdateProfileForFrame(OOHighResTimeValue now, OOJSProfileStackFrame*
 
     return self;
 }
+
+#if OOJS_QUICKJS_CALL_HOOK
+- (id)initWithJSFunction:(JSValueConst)function context:(JSContext*)context
+{
+    if ((self = [self initWithCName:NULL])) {
+        // Temporarily disable profiling so we don't profile the profiler while it's profiling the profilee.
+        sProfiling = NO;
+        _isJavaScriptFrame = YES;
+
+        JSAtom nameAtom, fileAtom;
+        int line;
+        std::string funcName;
+        std::optional<std::string> location;
+        if (JS_GetFunctionInfo(context, function, &nameAtom, &fileAtom, &line)) {
+            if (nameAtom != JS_ATOM_NULL) {
+                funcName = cxx_OOStringFromJSID(nameAtom).value_or("");
+                JS_FreeAtom(context, nameAtom);
+            }
+            if (fileAtom != JS_ATOM_NULL) {
+                location = oo::str::format("%s:%i", cxx_OOStringFromJSID(fileAtom).value_or("").c_str(), line);
+                JS_FreeAtom(context, fileAtom);
+            }
+        }
+        if (funcName.empty())
+            funcName = "<anonymous>";
+
+        if (location.has_value()) {
+            _function = oo::str::format("(%s) %s", location->c_str(), funcName.c_str());
+        } else
+            _function = funcName;
+
+        sProfiling = YES;
+    }
+
+    return self;
+}
+#endif
 
 - (void)addSampleWithTotalTime:(OOTimeDelta)totalTime selfTime:(OOTimeDelta)selfTime
 {

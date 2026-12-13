@@ -1215,6 +1215,8 @@ std::optional<std::string> cxx_OOStringFromJSValue(JSContext* context, JSValueCo
         return cxx_OOStringFromJSValueEvenIfNull(context, value);
     }
     return std::nullopt;
+
+    OOJS_PROFILE_EXIT
 }
 
 NSString* OOJSClassNameOfValue(JSContext* context, JSValueConst value)
@@ -1304,6 +1306,8 @@ static std::string DescribeValue(JSContext* context, JSValueConst value, BOOL ab
     }
 
     return *result;
+
+    OOJS_PROFILE_EXIT
 }
 
 std::string cxx_OOJSDescribeValue(JSContext* context, JSValueConst value, BOOL abbreviateObjects)

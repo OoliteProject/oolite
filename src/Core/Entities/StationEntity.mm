@@ -620,15 +620,15 @@ oo::PList cxx_OOMakeDockingInstructions(StationEntity* station, HPVector coords,
 
     // Non main stations may have requiresDockingClearance set to yes as a result of the code below,
     // but this variable should be irrelevant for them, as they do not make use of it anyway.
-    requiresDockingClearance = (unsigned char)oo::PListView(dict).get<BOOL>(@"requires_docking_clearance", [UNIVERSE dockingClearanceProtocolActive]);
+    requiresDockingClearance = (unsigned char)oo::PListView(dict).get<bool>(@"requires_docking_clearance", [UNIVERSE dockingClearanceProtocolActive]);
 
-    allowsFastDocking = (unsigned char)oo::PListView(dict).get<BOOL>(@"allows_fast_docking", NO);
+    allowsFastDocking = (unsigned char)oo::PListView(dict).get<bool>(@"allows_fast_docking", NO);
 
-    allowsAutoDocking = (unsigned char)oo::PListView(dict).get<BOOL>(@"allows_auto_docking", YES);
+    allowsAutoDocking = (unsigned char)oo::PListView(dict).get<bool>(@"allows_auto_docking", YES);
 
     allowsSaving = [UNIVERSE deterministicPopulation];
 
-    interstellarUndockingAllowed = (unsigned char)oo::PListView(dict).get<BOOL>(@"interstellar_undocking", NO);
+    interstellarUndockingAllowed = (unsigned char)oo::PListView(dict).get<bool>(@"interstellar_undocking", NO);
 
     double unitime = [UNIVERSE getTime];
 
@@ -2018,7 +2018,7 @@ oo::PList cxx_OOMakeDockingInstructions(StationEntity* station, HPVector coords,
 
 - (BOOL)isRotatingStation
 {
-    if (oo::PListView(shipinfoDictionary).get<BOOL>(@"rotating", NO))
+    if (oo::PListView(shipinfoDictionary).get<bool>(@"rotating", NO))
         return YES;
     return [[shipinfoDictionary objectForKey:@"roles"] rangeOfString:@"rotating-station"].location != NSNotFound; // legacy
 }

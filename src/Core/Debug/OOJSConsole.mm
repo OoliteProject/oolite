@@ -924,9 +924,9 @@ static JSValue ConsoleProfile(OOJS_NATIVE_ARGS)
         return OOJSNativeFailure(context);
     }
 
-    NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
-    OOTimeProfile* profile = nil;
     JSValue result = JS_UNDEFINED;
+    @autoreleasepool {
+        OOTimeProfile* profile = nil;
 
         if (PerformProfiling(context, "profile", argc, OOJS_ARGV, NULL, NO, &profile)) {
             result = OOJSValueFromNativeObject(context, [profile description]);
@@ -935,7 +935,6 @@ static JSValue ConsoleProfile(OOJS_NATIVE_ARGS)
         }
     }
 
-    [pool release];
     return result;
 
     OOJS_NATIVE_EXIT
@@ -951,9 +950,9 @@ static JSValue ConsoleGetProfile(OOJS_NATIVE_ARGS)
         return OOJSNativeFailure(context);
     }
 
-    NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
-    OOTimeProfile* profile = nil;
     JSValue result = JS_UNDEFINED;
+    @autoreleasepool {
+        OOTimeProfile* profile = nil;
 
         if (PerformProfiling(context, "getProfile", argc, OOJS_ARGV, NULL, NO, &profile)) {
             result = OOJSValueFromNativeObject(context, profile);
@@ -962,7 +961,6 @@ static JSValue ConsoleGetProfile(OOJS_NATIVE_ARGS)
         }
     }
 
-    [pool release];
     return result;
 
     OOJS_NATIVE_EXIT
@@ -978,7 +976,6 @@ static JSValue ConsoleTrace(OOJS_NATIVE_ARGS)
         return OOJSNativeFailure(context);
     }
 
-    NSAutoreleasePool* pool = [[NSAutoreleasePool alloc] init];
     JSValue rval = JS_UNDEFINED;
     JSValue result;
     @autoreleasepool {
@@ -989,7 +986,6 @@ static JSValue ConsoleTrace(OOJS_NATIVE_ARGS)
         }
     }
 
-    [pool release];
     return result;
 
     OOJS_NATIVE_EXIT
