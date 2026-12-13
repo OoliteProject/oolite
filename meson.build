@@ -109,7 +109,7 @@ if (get_option('dev_release') or get_option('deployment_unit_tests')) and host_m
     subdir('tests/unit/oofnd')
 endif
 
-if not get_option('deployment_release') and host_machine.system() == 'windows'
+if get_option('dev_release') and host_machine.system() == 'windows'
     # Unit tests of converted game classes, linked from the game's own objects (meson test --suite core).
     subdir('tests/unit/core')
 endif
