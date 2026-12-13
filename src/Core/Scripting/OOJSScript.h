@@ -123,5 +123,6 @@ class OOJSScript : public OOScript {
 
 void InitOOJSScript(JSContext* context, JSValueConst global);
 
-// Frees the compiled scripts kept for reuse. Call before destroying the context.
+// Frees the compiled scripts kept for reuse. Call before destroying the
+// context.
 void OOJSScriptDestroyCompiledScripts(JSContext* context);

@@ -42,6 +42,15 @@ MA 02110-1301, USA.
 #include "Universe.h"
 #endif
 
+/*	quickjs-ng 0.18.0 passes the context rather than the runtime to the
+        interrupt handler.
+*/
+#if QJS_VERSION_MAJOR > 0 || QJS_VERSION_MINOR >= 18
+typedef JSContext OOJSInterruptHandlerArg;
+#else
+typedef JSRuntime OOJSInterruptHandlerArg;
+#endif
+
 /*	The plain C++ part of the engine API: reporters, converters, argument
    and return macros, the native wrappers. A binding includes only that header.
 */
