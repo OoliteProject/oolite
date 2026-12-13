@@ -50,7 +50,7 @@ oolite_dependencies += quickjs_dep
 # added lacks it. (Compiler checks can't use a subproject's dependency, so read
 # its header.)
 if import('fs').read(
-    meson.project_source_root() / 'subprojects' / 'quickjs-ng' / 'quickjs.h',
+    meson.project_source_root() / 'subprojects' / 'quickjs-0.17.0' / 'quickjs.h',
 ).contains('JS_SetFunctionCallHook')
     add_project_arguments('-DOOJS_QUICKJS_CALL_HOOK=1', language: c_family)
 else

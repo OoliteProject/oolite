@@ -714,7 +714,7 @@ static bool RunScriptWithName(JSContext* context, const std::optional<std::strin
     if (!reused) {
         compiled = CompileScriptWithName(context, path, outErrorMessage);
         if (JS_IsException(compiled))
-            return NO;
+            return false;
 
         if (sCompiledScripts == nullptr)
             sCompiledScripts = new std::unordered_map<std::string, JSValue>;
@@ -735,11 +735,11 @@ static bool RunScriptWithName(JSContext* context, const std::optional<std::strin
     if (JS_IsException(result)) {
         OOJSReportPendingException(context);
         *outErrorMessage = "could not run script";
-        return NO;
+        return false;
     }
 
     JS_FreeValue(context, result);
-    return YES;
+    return true;
 }
 
 // Owned compiled script, or JS_EXCEPTION with *outErrorMessage set.
@@ -754,7 +754,7 @@ static JSValue CompileScriptWithName(JSContext* context, const std::optional<std
     }
     if (!utf8Contents.has_value()) {
         *outErrorMessage = "could not load file";
-        return false;
+        return JS_EXCEPTION;
     }
 
 #ifdef OO_DEBUG_MONITOR_ENABLED
@@ -803,32 +803,14 @@ static JSValue CompileScriptWithName(JSContext* context, const std::optional<std
         if (JS_IsException(compiled)) {
             OOJSReportPendingException(context);
             *outErrorMessage = "compilation failed";
-            return false;
+            return JS_EXCEPTION;
         }
 #if OO_CACHE_JS_SCRIPTS
         CacheCompiledScript(context, path.value_or(""), wrapped, compiled);
 #endif
     }
 
-    OOJSStartTimeLimiterWithTimeLimit(kOOJSLongTimeLimit);
-    JSValue result;
-    JSValue function = JS_EvalFunction(context, compiled); // Takes ownership of compiled.
-    if (JS_IsException(function)) {
-        result = function;
-    } else {
-        result = JS_Call(context, function, object, 0, NULL);
-        JS_FreeValue(context, function);
-    }
-    OOJSStopTimeLimiter();
-
-    if (JS_IsException(result)) {
-        OOJSReportPendingException(context);
-        *outErrorMessage = "could not run script";
-        return false;
-    }
-
-    JS_FreeValue(context, result);
-    return true;
+    return compiled;
 }
 
 #if OO_CACHE_JS_SCRIPTS

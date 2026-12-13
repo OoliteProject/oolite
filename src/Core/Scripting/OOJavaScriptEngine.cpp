@@ -1005,6 +1005,8 @@ bool OOJSArgumentListGetNumberNoError(JSContext* context, int argc, JSValueConst
     if (outConsumed != NULL)
         *outConsumed = 1;
     return true;
+
+    OOJS_PROFILE_EXIT
 }
 
 //===========================================================================
@@ -1652,6 +1654,8 @@ bool JSEntityIsJavaScriptSearchablePredicate(Entity* entity, void* parameter)
     }
 
     return true; // would happen if we added a new script-visible class
+
+    OOJS_PROFILE_EXIT
 }
 
 bool JSEntityIsDemoShipPredicate(Entity* entity, void* parameter)

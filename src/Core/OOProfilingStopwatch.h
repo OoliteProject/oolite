@@ -77,12 +77,14 @@ typedef uint64_t OOHighResTimeValue;
 
 #elif OOLITE_WINDOWS
 
-// Windows: use timeGetTime.
-// DWORD and timeGetTime(), from their own headers: <windows.h> here would bring in the old
+// Windows: if standalone, use timeGetTime...
+// DWORD and the timer functions, from their own headers: <windows.h> here would bring in the old
 // <winsock.h> ahead of a later <winsock2.h>.
 #include <windef.h>
 
+#if OOSTOPWATCH_STANDALONE
 #include <timeapi.h>
+
 #define OO_PROFILING_STOPWATCH_WINDOWS 1
 typedef DWORD OOHighResTimeValue; // Rolls over once every 50 days, but we can live with that.
 
@@ -100,6 +102,8 @@ typedef DWORD OOHighResTimeValue; // Rolls over once every 50 days, but we can l
 /*	...otherwise use the performance counter, so the profiler can time short
         functions (timeGetTime() only counts whole milliseconds).
 */
+#include <profileapi.h>
+
 #define OO_PROFILING_STOPWATCH_PERFORMANCE_COUNTER 1
 typedef int64_t OOHighResTimeValue;
 
