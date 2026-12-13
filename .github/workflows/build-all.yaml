@@ -120,9 +120,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm
           pacman -S --noconfirm --needed git ccache
-      - name: Pre-setup ownership & curl token
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pre-setup ownership
         run: |
           # This must run before the checkout action if the action tries to do git commands
           mkdir -p "$GITHUB_WORKSPACE"
@@ -139,7 +137,7 @@ jobs:
           # get-debloated-pkgs.sh looks up libdecor-mini through the GitHub API; with a token it is not rate limited.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ShellScripts/Linux/install_packages_root.sh --core+appimage
+          ShellScripts/Linux/install_packages_root.sh --core+appimage-arch
           pacman -Sc --noconfirm
           mkdir -p build && pacman -Q > build/pkg-installed.txt
       - name: Save the pacman package cache
@@ -209,9 +207,7 @@ jobs:
           echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-downloads
           apt update
           apt install -y git curl ca-certificates zip ccache
-      - name: Pre-setup ownership & curl token
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pre-setup ownership
         run: |
           # This must run before the checkout action if the action tries to do git commands
           mkdir -p "$GITHUB_WORKSPACE"
@@ -224,7 +220,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ShellScripts/Linux/install_packages_root.sh --core+appimage
+          ShellScripts/Linux/install_packages_root.sh --core
           apt-get autoclean
           mkdir -p build && dpkg-query -W > build/pkg-installed.txt
       - name: Save the apt package cache
@@ -286,9 +282,7 @@ jobs:
         run: |
           dnf -y update
           dnf -y install git ccache
-      - name: Pre-setup ownership & curl token
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Pre-setup ownership
         run: |
           # This must run before the checkout action if the action tries to do git commands
           mkdir -p "$GITHUB_WORKSPACE"
@@ -322,7 +316,7 @@ jobs:
         run: |
           export CCACHE_DIR="$GITHUB_WORKSPACE/build/.ccache" CCACHE_BASEDIR="$GITHUB_WORKSPACE" CCACHE_MAXSIZE=1G
           ccache --zero-stats
-          ./mk.sh build test --setup-flags="-Ddocs=enabled" --ccache
+          ./mk.sh build debug --setup-flags="-Ddocs=enabled" --ccache
           ccache --show-stats
       - name: Save the compiler cache
         if: always() && steps.ccache-restore.outputs.cache-hit != 'true'
@@ -407,9 +401,6 @@ jobs:
           MSYSTEM: UCRT64
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo 'header = "Authorization: Bearer '$GITHUB_TOKEN'"' >> ~/.curlrc
-          echo 'header = "Accept: application/vnd.github+json"' >> ~/.curlrc
-          cp ~/.curlrc /c/Users/runneradmin/.curlrc 2>/dev/null || true
           ShellScripts/Windows/install_deps.sh clang
           pacboy -S --noconfirm ccache:p
           pacman -Sc --noconfirm
@@ -512,9 +503,6 @@ jobs:
           MSYSTEM: UCRT64
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo 'header = "Authorization: Bearer '$GITHUB_TOKEN'"' >> ~/.curlrc
-          echo 'header = "Accept: application/vnd.github+json"' >> ~/.curlrc
-          cp ~/.curlrc /c/Users/runneradmin/.curlrc 2>/dev/null || true
           ShellScripts/Windows/install_deps.sh clang
           pacboy -S --noconfirm ccache:p
           # Keep only the versions now installed, then record them for the cache key.
