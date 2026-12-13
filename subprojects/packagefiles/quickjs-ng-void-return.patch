@@ -1,4 +1,4 @@
-QuickJS-ng 0.17.0 returns a void expression from four void functions, which clang reports
+QuickJS-ng 0.18.0 returns a void expression from four void functions, which clang reports
 under the subproject's warning_level=3 (-Wpedantic). Drop the return keyword; behaviour is
 unchanged. Remove this patch once upstream fixes it.
 

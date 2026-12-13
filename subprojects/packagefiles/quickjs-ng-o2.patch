@@ -2,7 +2,7 @@
 +++ b/meson.build
 @@ -3,10 +3,14 @@
    'c',
-   version: '0.17.0',
+   version: '0.18.0',
 +  # pin -O2 to match PINNED_O / check_build_flags.
 +  # Upstream wrapdb uses buildtype=release (-O3); parent subproject() default_options
 +  # do not stick on this meson/wrap combo (measured).
