@@ -228,29 +228,29 @@ static void HoldProfiledFunction(JSContext* context, JSValueConst function)
 
 static void TraceEnterJSFunction(JSContext* context, JSValueConst thisObj, int argc, JSValueConst* argv, OOTimeProfileEntry* profileEntry)
 {
-    NSMutableString* name = [NSMutableString stringWithFormat:@"%@(", [profileEntry function]];
+    std::string name = [profileEntry cxx_function].value_or("(null)") + "(";
 
     // Temporarily disable profiling as we'll call out to profiled functions to get value descriptions.
     sProfiling = NO;
 
-    BOOL first = YES;
+    bool first = true;
     if (!JS_IsUndefined(thisObj)) {
-        [name appendFormat:@"this: %@", OOJSDescribeValue(context, thisObj, YES)];
-        first = NO;
+        name += "this: " + cxx_OOJSDescribeValue(context, thisObj, YES);
+        first = false;
     }
     for (int i = 0; i < argc; i++) {
         if (!first)
-            [name appendString:@", "];
+            name += ", ";
         else
-            first = NO;
-        [name appendString:OOJSDescribeValue(context, argv[i], YES)];
+            first = false;
+        name += cxx_OOJSDescribeValue(context, argv[i], YES);
     }
 
     sProfiling = YES;
 
-    [name appendString:@")"];
-    OOLog(@"script.javaScript.trace.JS", @">> %@ [JS]", name);
-    OOLogIndent();
+    name += ")";
+    OO_LOG("script.javaScript.trace.JS", ">> {} [JS]", name);
+    oo::log::indent();
 }
 
 static void FunctionCallHook(JSContext* context, JSValueConst function, const void* code, JSValueConst thisObj, int argc, JSValueConst* argv, bool entering, void* opaque)

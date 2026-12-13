@@ -1935,6 +1935,8 @@ oo::PList cxx_OOJSPListFromJSValue(JSContext* context, JSValueConst value)
         return cxx_OOJSPListFromJSObject(context, value);
     }
     return oo::PList();
+
+    OOJS_PROFILE_EXIT
 }
 
 id OOJSNativeObjectFromJSValue(JSContext* context, JSValueConst value)
@@ -1955,6 +1957,8 @@ static id JSObjectConverter(JSContext* context, JSValueConst object);
 
 oo::PList cxx_OOJSPListFromJSObject(JSContext* context, JSValueConst object)
 {
+    OOJS_PROFILE_ENTER
+
     if (!JS_IsObject(object))
         return oo::PList();
 
@@ -1977,6 +1981,8 @@ oo::PList cxx_OOJSPListFromJSObject(JSContext* context, JSValueConst object)
 
     // A registered private-object converter: a PList::Object node holding what it returns.
     return oo::PListFrom(converter(context, object));
+
+    OOJS_PROFILE_EXIT
 }
 
 id OOJSNativeObjectFromJSObject(JSContext* context, JSValueConst object)
