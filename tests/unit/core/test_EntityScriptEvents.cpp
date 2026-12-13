@@ -211,6 +211,7 @@ OO_TEST(failedJumpSendsPlayerJumpFailed) {
   {
     SetUp();
     EventPlayer* player = NewTestEntity<EventPlayer>();
+    gOOPlayer = player;  // witchJumpChecklist() reads PLAYER
     // A jump to another system (the universe that was never initialised has
     // no system data, so it is no distance away), with no fuel: the countdown
     // fails "insufficient fuel".
@@ -283,6 +284,7 @@ OO_TEST(tooFarJumpSendsPlayerJumpFailed) {
   {
     SetUp();
     EventPlayer* player = NewTestEntity<EventPlayer>();
+    gOOPlayer = player;  // witchJumpChecklist() reads PLAYER
     PlayerEntityTestAccess::system_id(player) = 7;
     PlayerEntityTestAccess::target_system_id(player) = 8;
     // The target has no data (no coordinates, the origin): the player is far
