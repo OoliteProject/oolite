@@ -28,6 +28,7 @@
 #include <format>
 
 #include "GameController.h"
+#include "GlyphString.h"
 #include "OOColor.h"
 #include "OOJavaScriptEngine.h"
 #include "OOJoystickManager.h"
@@ -1327,17 +1328,19 @@ void PlayerEntity::showCommanderShip(int cdrArrayIndex) {
 
   // %c of a government / economy value 0..23 gives that one UTF-16 unit, U+0000
   // included (pinned against gnustep-base's -stringWithFormat:);
-  // oo::str::format keeps the NUL byte.
+  // oo::GlyphString() keeps the NUL byte, and gives a byte, not
+  // std::format's format_error, for a saved value past a char.
   std::string locationGov;
   std::string locationEco;
   std::string locationTL;
   if (cdr.find("current_system_techlevel") != nullptr) {
     locationTL = std::format(
         "{}", cdr.get<unsigned int>("current_system_techlevel") + 1);
-    locationGov = std::format(
-        "{:c}", cdr.get<unsigned char>("current_system_government"));
-    locationEco = std::format(
-        " {:c}", (7 - cdr.get<unsigned char>("current_system_economy")) + 16);
+    locationGov =
+        oo::GlyphString(cdr.get<unsigned char>("current_system_government"));
+    locationEco =
+        " " + oo::GlyphString(
+                  (7 - cdr.get<unsigned char>("current_system_economy")) + 16);
   }
 
   timeStamp = ClockToString(
