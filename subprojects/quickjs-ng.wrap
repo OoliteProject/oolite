@@ -1,14 +1,16 @@
-[wrap-git]
-url = https://github.com/quickjs-ng/quickjs.git
-revision = v0.18.0
-depth = 1
+[wrap-file]
+directory = quickjs-0.18.0
+source_url = https://github.com/quickjs-ng/quickjs/archive/refs/tags/v0.18.0.tar.gz
+source_filename = quickjs-ng-0.18.0.tar.gz
+source_hash = 28bcd89aa3683fd2a946537e5ce3f11cc46b5cbf3383c7561aaef3df5ff9f1dd
 # Oolite patches; see the comments in each file. 0001 and 0002 restore
 # SpiderMonkey 1.8.5 behaviour that OXPs rely on (upstream request for an
 # option instead: https://github.com/quickjs-ng/quickjs/issues/1837). 0003
 # keeps -pthread out of Windows links, where clang warns that it is unused.
 # 0004 adds a function call hook, so the profiler can time JavaScript
 # functions as SpiderMonkey's MOZ_TRACE_JSCALLS hook did.
-diff_files = quickjs-ng/0001-oolite-primitive-property-assignment.patch, quickjs-ng/0002-oolite-new-on-native-functions.patch, quickjs-ng/0003-oolite-no-pthread-on-windows.patch, quickjs-ng/0004-oolite-function-call-hook.patch
+diff_files = quickjs-ng-o2.patch, quickjs-ng-void-return.patch, quickjs-ng/0001-oolite-primitive-property-assignment.patch, quickjs-ng/0002-oolite-new-on-native-functions.patch, quickjs-ng/0003-oolite-no-pthread-on-windows.patch, quickjs-ng/0004-oolite-function-call-hook.patch
 
 [provide]
 dependency_names = quickjs-ng
+program_names = qjsc, qjs
