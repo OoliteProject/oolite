@@ -1,6 +1,6 @@
 project(
     'oolite',
-    ['c', 'cpp', 'objc'],
+    ['c', 'cpp', 'objc', 'objcpp'],
     meson_version: '>= 1.4.0',
     version: run_command(
         'bash',
@@ -12,11 +12,14 @@ project(
         'optimization=0',
         'debug=true',
         'b_ndebug=true',
+        # Always use the bundled, patched QuickJS-ng (see subprojects/quickjs-ng.wrap):
+        # an unpatched system build breaks OXPs that rely on SpiderMonkey behaviour.
+        'force_fallback_for=quickjs-ng',
     ],
 )
 
 host_os = host_machine.system()
-c_family = ['c', 'cpp', 'objc']
+c_family = ['c', 'cpp', 'objc', 'objcpp']
 
 version_string = meson.project_version()
 cat_cmd = find_program('cat', required: true)
@@ -68,12 +71,34 @@ endif
 if get_option('oo_fov_inflight_control_enabled')
     add_project_arguments('-DOO_FOV_INFLIGHT_CONTROL_ENABLED=1', language: c_family)
 endif
+
 if get_option('no_shaders')
     add_project_arguments('-DNO_SHADERS=1', language: c_family)
-endif
-if get_option('oo_javascript_trace')
-    add_project_arguments('-DMOZ_TRACE_JSCALLS=1', language: c_family)
 endif
 
 gnustep_folder = ''  # Not needed for Windows
 subdir('src')
+
+if get_option('quickjs_poc')
+    subdir('src/Core/Scripting/poc')
+endif
+
+# The unit tests are built by every flavour but deployment: they test the live assertion and
+# debug paths, which a deployment build (NDEBUG) compiles out, and upstream's CI builds
+# `./mk.sh build deployment` (since #756), which builds every default target.
+# They are Windows-only for now: they were written and verified on the native Windows toolchain
+# and use its headers and LLP64 types (<process.h>, _putenv_s, <winsock2.h>, long == 32 bits),
+# so the Linux CI flavours build the game without them.
+#
+# deployment_unit_tests builds the oofnd suite under the deployment macros as well, in a separate
+# non-LTO build directory (meson setup with -Ddeployment_unit_tests=true): OOCAssert compiled out
+# under NDEBUG, and with it PlayerEntity's -deferredInit ship set-up, passes every test-flavour
+# suite and breaks the shipped game.
+if (get_option('dev_release') or get_option('deployment_unit_tests')) and host_machine.system() == 'windows'
+    # Unit tests that need no game build (meson test --suite oofnd).
+    subdir('tests/unit/oofnd')
+endif
+if get_option('dev_release') and host_machine.system() == 'windows'
+    # Game-side unit tests of gnustep-base shims (meson test --suite game-unit).
+    subdir('tests/unit/game')
+endif
