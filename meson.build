@@ -1,6 +1,6 @@
 project(
     'oolite',
-    ['c', 'cpp', 'objc'],
+    ['c', 'cpp', 'objc', 'objcpp'],
     meson_version: '>= 1.4.0',
     version: run_command(
         'bash',
@@ -12,11 +12,14 @@ project(
         'optimization=0',
         'debug=true',
         'b_ndebug=true',
+        # Always use the bundled, patched QuickJS-ng (see subprojects/quickjs-ng.wrap):
+        # an unpatched system build breaks OXPs that rely on SpiderMonkey behaviour.
+        'force_fallback_for=quickjs-ng',
     ],
 )
 
 host_os = host_machine.system()
-c_family = ['c', 'cpp', 'objc']
+c_family = ['c', 'cpp', 'objc', 'objcpp']
 
 version_string = meson.project_version()
 cat_cmd = find_program('cat', required: true)
@@ -68,12 +71,14 @@ endif
 if get_option('oo_fov_inflight_control_enabled')
     add_project_arguments('-DOO_FOV_INFLIGHT_CONTROL_ENABLED=1', language: c_family)
 endif
+
 if get_option('no_shaders')
     add_project_arguments('-DNO_SHADERS=1', language: c_family)
-endif
-if get_option('oo_javascript_trace')
-    add_project_arguments('-DMOZ_TRACE_JSCALLS=1', language: c_family)
 endif
 
 gnustep_folder = ''  # Not needed for Windows
 subdir('src')
+
+if get_option('quickjs_poc')
+    subdir('src/Core/Scripting/poc')
+endif
