@@ -14,6 +14,10 @@ xcuserdata/
 .kdev4/
 *.kdev4
 
+# Python bytecode caches (pytest and the test helpers)
+__pycache__/
+*.py[cod]
+
 # Used for downloaded code
 deps/Cocoa-deps/sparkle
 deps/libpng
@@ -28,6 +32,7 @@ doxygen/
 libobjc2/
 libs-base/
 tools-make/
+tests/__pycache__
 
 # Debug output
 /core
