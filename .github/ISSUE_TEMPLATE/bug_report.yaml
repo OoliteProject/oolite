@@ -59,13 +59,23 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Relevant version info, Oolite expansions installed etc.
+      description: Relevant version information
       placeholder: |
+        - Oolite version:
         - OS:
         - If Linux, distro (Ubuntu, Fedora, Arch etc.):
         - If Linux, desktop environment (Gnome, KDE etc.):
-        - Oolite version:
-        - Oolite expansions:
+    validations:
+      required: false
+
+  - type: textarea
+    id: expansions
+    attributes:
+      label: Expansions
+      description: Oolite expansions
+      placeholder: |
+        - 1. 
+        - 2.
     validations:
       required: false
 
@@ -74,9 +84,9 @@ body:
     attributes:
       label: Impact / Severity
       options:
-        - Blocker (breaks core workflow, no workaround)
-        - Major (significant feature broken, workaround exists)
         - Minor (cosmetic or edge-case issue)
+        - Major (significant feature broken, workaround exists)
+        - Blocker (breaks core workflow, no workaround)
     validations:
       required: true
 
