@@ -66,4 +66,4 @@ body:
         - label: I searched open and closed issues for duplicates.
           required: true
         - label: I checked whether this can already be done via an existing Oolite expansion (OXP/OXZ).
-          required: false
+          required: true

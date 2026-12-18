@@ -98,4 +98,4 @@ body:
         - label: I searched open and closed issues for duplicates.
           required: true
         - label: I included minimal steps or a small reproduction case.
-          required: false
+          required: true
