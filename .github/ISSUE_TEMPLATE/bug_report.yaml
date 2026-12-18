@@ -43,7 +43,6 @@ body:
       label: Actual Behavior
       description: What actually happened, including error messages or stack traces.
       placeholder: Paste logs or error output here.
-    render: shell
     validations:
       required: true
 
