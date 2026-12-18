@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Oolite Bulletin Board (Forums)
+    url: https://bb.oolite.space/
+    about: Please ask and answer gameplay, troubleshooting, or OXP questions on the forums.
+  - name: Oolite Wiki / Documentation
+    url: https://wiki.alioth.net/index.php/Oolite
+    about: Browse guides, FAQs, and modding documentation before filing an issue.
