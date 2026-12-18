@@ -1,0 +1,92 @@
+name: Bug Report
+description: Report a reproducible defect or unexpected behavior.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. Please check existing issues before opening a new one.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A concise description of what went wrong.
+      placeholder: What happened instead of what you expected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Exact sequence of actions needed to trigger the bug.
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should have happened.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happened, including error messages or stack traces.
+      placeholder: Paste logs or error output here.
+    render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Screen Recordings (Optional)
+      description: If applicable, drag and drop screenshots or short screen recordings to help explain the problem.
+      placeholder: Drag and drop images or paste links here.
+    validations:
+      required: false
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Relevant version info, Oolite expansions installed etc.
+      placeholder: |
+        - OS:
+        - If Linux, distro (Ubuntu, Fedora, Arch etc.):
+        - If Linux, desktop environment (Gnome, KDE etc.):
+        - Oolite version:
+        - Oolite expansions:
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Impact / Severity
+      options:
+        - Blocker (breaks core workflow, no workaround)
+        - Major (significant feature broken, workaround exists)
+        - Minor (cosmetic or edge-case issue)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission Checklist
+      options:
+        - label: I searched open and closed issues for duplicates.
+          required: true
+        - label: I included minimal steps or a small reproduction case.
+          required: false
