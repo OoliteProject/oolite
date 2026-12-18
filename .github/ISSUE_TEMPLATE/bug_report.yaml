@@ -1,7 +1,7 @@
 name: Bug Report
 description: Report a reproducible defect or unexpected behavior.
 title: "[Bug]: "
-labels: ["bug", "triage"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
