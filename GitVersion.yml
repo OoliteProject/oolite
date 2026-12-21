@@ -1,0 +1,23 @@
+# GitVersion.yml (v7 nested layout for release/1.94 + master)
+workflow: GitHubFlow/v1
+
+calculation:
+  branches:
+    main:
+      regex: ^main$|^master$
+      increment: Minor
+      mode: ContinuousDelivery
+      prevent-increment-of-merged-branch: true
+      tracks-release-branches: false
+      is-release-branch: false
+
+    release:
+      regex: ^release/(.+)$
+      increment: Patch
+      mode: ContinuousDelivery
+      source-branches: ['master', 'main', 'support']
+      is-release-branch: true
+      prevent-increment-of-merged-branch: true
+
+output: {}
+
