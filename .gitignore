@@ -40,3 +40,4 @@ tools-make/
 
 # Node packages (tools/oxp-upgrade, eslint)
 node_modules/
+.meson_version
