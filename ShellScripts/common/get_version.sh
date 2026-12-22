@@ -20,16 +20,16 @@ else
         PARENT_PROCESS="meson"
     fi
 fi
-if [[ "$PARENT_PROCESS" != "meson" ]] || [[ -z "$MESON_BUILD_ROOT" ]]; then
-    SUITE_PARENT=$(basename "${BASH_SOURCE[1]}")  # Get the name of the script that is sourcing this file
-    ALLOWED_SCRIPT="create_flatpak_fn.sh"  # Define the ONLY script allowed to source this
-    if [[ "$SUITE_PARENT" != "$ALLOWED_SCRIPT" ]]; then
-        echo "❌ Parent process is $PARENT_PROCESS, Bash parent is $SUITE_PARENT. This file can only be called by meson or sourced by $ALLOWED_SCRIPT!" >&2
-        unset SUITE_PARENT ALLOWED_SCRIPT
-        return 1 2>/dev/null || exit 1
-    fi
-    unset SUITE_PARENT ALLOWED_SCRIPT
-fi
+#if [[ "$PARENT_PROCESS" != "meson" ]] || [[ -z "$MESON_BUILD_ROOT" ]]; then
+#    SUITE_PARENT=$(basename "${BASH_SOURCE[1]}")  # Get the name of the script that is sourcing this file
+#    ALLOWED_SCRIPT="create_flatpak_fn.sh"  # Define the ONLY script allowed to source this
+#    if [[ "$SUITE_PARENT" != "$ALLOWED_SCRIPT" ]]; then
+#        echo "❌ Parent process is $PARENT_PROCESS, Bash parent is $SUITE_PARENT. This file can only be called by meson or sourced by $ALLOWED_SCRIPT!" >&2
+#        unset SUITE_PARENT ALLOWED_SCRIPT
+#        return 1 2>/dev/null || exit 1
+#    fi
+#    unset SUITE_PARENT ALLOWED_SCRIPT
+#fi
 
 
 run_script() {
@@ -74,6 +74,10 @@ run_script() {
                 exit 1
             fi
             local gitversion_json=$(gitversion)  # Run gitversion and get json output
+
+            echo "Gitversion calculated version numbers:" >&2
+            echo "$gitversion_json" >&2
+
             local ver_semver=$(echo "$gitversion_json" | jq -r '.SemVer')
             if [[ -z "$dirty_suffix" ]]; then
                 output_ver_full="$ver_semver"
