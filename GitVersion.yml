@@ -5,7 +5,7 @@ calculation:
   branches:
     main:
       regex: ^main$|^master$
-      increment: Minor
+      increment: Patch
       mode: ContinuousDelivery
       tracks-release-branches: false
       is-release-branch: false
