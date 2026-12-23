@@ -10,8 +10,14 @@ calculation:
       tracks-release-branches: false
       is-release-branch: false
 
+    feature:
+      regex: ^feature[/-](?<BranchName>.+)$
+      increment: Patch
+      mode: ContinuousDelivery
+
     release:
       regex: ^release/(.+)$
+      label: ''
       increment: Patch
       mode: ContinuousDelivery
       is-release-branch: true
