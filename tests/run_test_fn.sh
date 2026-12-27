@@ -27,9 +27,10 @@ run_test() {
     local COPIED_MESA_DLL=""
 
     cleanup_test() {
-        if [[ -n "$COPIED_MESA_DLL" && -f "$COPIED_MESA_DLL" ]]; then
-            echo "🧹 Removing temporary Mesa driver at $COPIED_MESA_DLL"
-            rm -f "$COPIED_MESA_DLL"
+        local copied="${COPIED_MESA_DLL:-}"
+        if [[ -n "$copied" && -f "$copied" ]]; then
+            echo "🧹 Removing temporary Mesa driver at $copied"
+            rm -f "$copied"
         fi
         popd >/dev/null || true
     }
