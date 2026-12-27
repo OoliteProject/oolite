@@ -42,6 +42,9 @@ run_test() {
             echo "📦 Copying $MSYSTEM Mesa driver at $MESA_DLL"
             if cp "$MESA_DLL" "$TARGET_DIR/"; then
                 COPIED_MESA_DLL="$TARGET_DIR/opengl32.dll"
+            else
+                echo "❌ Failed to copy Mesa driver from $MESA_DLL to $TARGET_DIR/" >&2
+                return 1
             fi
         fi
     fi
