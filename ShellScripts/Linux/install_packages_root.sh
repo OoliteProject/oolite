@@ -126,7 +126,7 @@ run_script() {
         # from https://github.com/pkgforge-dev/Anylinux-AppImages/commits/main, build the AppImage with
         # build_appimage_container.sh, check that the game starts with a title bar on GNOME Wayland and X11,
         # then change the hash below. The libdecor-mini package itself is not pinned (install_libdecor_fn.sh).
-        local anylinux="https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/7cb538a024588e29de89c2cea19cee8c9eca31c7/useful-tools"
+        local anylinux="https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/7fcc4d2154229c73990284c35fd7d3dedb49739a/useful-tools"
         download "$anylinux/quick-sharun.sh" "$BIN/quick-sharun.sh" "+x"
         download "$anylinux/get-debloated-pkgs.sh" "$BIN/get-debloated-pkgs.sh" "+x"
         download "https://raw.githubusercontent.com/AppImage/AppImages/master/appdir-lint.sh" "$BIN/appdir-lint.sh" "+x"

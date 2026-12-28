@@ -20,15 +20,32 @@ run_test() {
     fi
 
     local script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)
-    pushd "$script_dir"
+    pushd "$script_dir" >/dev/null || return 1
 
     local BUILD_TYPE="${1:-dev}"
     local TARGET_DIR=$(readlink -f "../build/meson_${BUILD_TYPE}/oolite.app")
+    local COPIED_MESA_DLL=""
+
+    cleanup_test() {
+        local copied="${COPIED_MESA_DLL:-}"
+        if [[ -n "$copied" && -f "$copied" ]]; then
+            echo "🧹 Removing temporary Mesa driver at $copied"
+            rm -f "$copied"
+        fi
+        popd >/dev/null || true
+    }
+    trap cleanup_test RETURN
+
     if [[ -v MINGW_PREFIX ]]; then
         local MESA_DLL="${MINGW_PREFIX}/bin/opengl32.dll"
         if [[ -f "$MESA_DLL" ]]; then
             echo "📦 Copying $MSYSTEM Mesa driver at $MESA_DLL"
-            cp "$MESA_DLL" "$TARGET_DIR/"
+            if cp "$MESA_DLL" "$TARGET_DIR/"; then
+                COPIED_MESA_DLL="$TARGET_DIR/opengl32.dll"
+            else
+                echo "❌ Failed to copy Mesa driver from $MESA_DLL to $TARGET_DIR/" >&2
+                return 1
+            fi
         fi
     fi
 
@@ -52,5 +69,4 @@ run_test() {
     output_log "$OOLITE_LOG"
 
     echo "✅ Oolite test completed successfully"
-    popd
 }
