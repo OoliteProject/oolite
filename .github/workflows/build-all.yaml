@@ -177,7 +177,6 @@ jobs:
         run: |
           ./mk.sh build deployment --setup-flags="-Ddocs=enabled -Djs_engine=${{ matrix.js_engine }}" --github-repository="$GITHUB_REPOSITORY"
       - name: Test Oolite
-        if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name
         run: |
           ./mk.sh test deployment --setup-flags="-Djs_engine=${{ matrix.js_engine }}"
       - name: Package Oolite
@@ -239,7 +238,6 @@ jobs:
         run: |
           ./mk.sh build dev --setup-flags="-Ddocs=enabled -Djs_engine=${{ matrix.js_engine }}"
       - name: Test Oolite
-        if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name
         run: |
           ./mk.sh test dev --setup-flags="-Djs_engine=${{ matrix.js_engine }}"
 
@@ -285,7 +283,6 @@ jobs:
         run: |
           ./mk.sh build debug --setup-flags="-Ddocs=enabled"
       - name: Test Oolite
-        if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name
         run: |
           ./mk.sh test debug
 
@@ -369,7 +366,6 @@ jobs:
         run: |
           ./mk.sh build deployment --github-repository="$GITHUB_REPOSITORY" --setup-flags="-Ddocs=enabled -Djs_engine=${{ matrix.js_engine }}"
       - name: Test Oolite
-        if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name
         shell: msys2 {0}
         env:
           MSYSTEM: UCRT64
@@ -432,7 +428,6 @@ jobs:
         run: |
           ./mk.sh build deployment --github-repository="$GITHUB_REPOSITORY" --setup-flags="-Ddocs=enabled -Djs_engine=${{ matrix.js_engine }}"
       - name: Test Oolite
-        if: github.event.pull_request.head.repo.full_name == github.event.pull_request.base.repo.full_name
         run: |
           ./mk.sh test deployment --setup-flags="-Djs_engine=${{ matrix.js_engine }}"
       # The app is only ad-hoc signed, so Gatekeeper blocks the downloaded DMG's app until the
